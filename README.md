@@ -64,6 +64,9 @@ Built with AI coding agents during the Career Advancement Program (CAP) 2.0. The
 
 Every commit adds an entry here, newest first.
 
+### 2026-12-25: Fix a flaky browser test
+- The ended-session test reloaded the page while the message could already be showing, so it sometimes failed in CI; it now loads the page once
+
 ### 2026-12-25: Live demo
 - Deployed at https://arabic-english-translatorapp.vercel.app; README links to it and shows the CI status
 - Deployment guide: corrected Root Directory step, and what was checked on the live site

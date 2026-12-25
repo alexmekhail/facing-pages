@@ -122,8 +122,10 @@ test('a failed save keeps the text and can be repeated', async ({ page }) => {
 test('an ended session returns to the start with an explanation', async ({ page }) => {
   await page.goto('/')
   await page.evaluate(() => localStorage.setItem('facing-pages-session', 'demo_expired'))
+  // One fresh load of the library, as when coming back later. (Changing only the #hash and then reloading would
+  // race: the message can appear before the reload, which then clears it.)
+  await page.goto('about:blank')
   await page.goto('/#/library')
-  await page.reload()
   await expect(page.getByRole('alert')).toContainText('Your demo session ended')
   await page.getByRole('button', { name: 'Open the demo' }).click()
   await expect(page.getByRole('heading', { name: 'Your books' })).toBeVisible()

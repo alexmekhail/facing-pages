@@ -13,6 +13,9 @@ export interface Db extends Queryable {
 
 export function createDb(connectionString: string): Db {
   const pool = new pg.Pool({ connectionString, max: 10 })
+  // Hosted databases close idle connections. Without a listener that would crash the process;
+  // the pool replaces the connection on the next query.
+  pool.on('error', (err) => console.error('idle database connection lost:', err.message))
   return {
     query: (text, values) => pool.query(text, values),
     async transaction(fn) {

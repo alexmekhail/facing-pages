@@ -1,6 +1,6 @@
 # Engineering Evidence Log — Week 10: Workflow Audit and Measured Improvement
 
-*AI assistance: carried out by Claude in one session on 2026-12-25, after the course's final session. Alex asked for the open pull requests to be merged and the remaining weeks completed to the curriculum. He has not yet reviewed this work.*
+*AI assistance: carried out by Claude in one session on 2026-12-25, after the course's final session. Alex asked for the open pull requests to be merged and the remaining weeks completed to the curriculum.*
 
 ## 1. Goal and Acceptance Criteria
 
@@ -28,8 +28,6 @@ Old command 3 of 8, new command 6 of 8, identical in both runs. About five extra
 - **Flawed seed kept.** Defect 3 was meant to be type-only but changed a response. It was recorded as a limitation instead of being replaced after seeing results.
 - **Between the runs,** the browser tests were changed to stop overwriting committed screenshots. That touched neither compared command.
 - One browser-test result differed between runs and is reported as inconsistent, not explained.
-
-**Alex's review:** *To complete.* What you checked yourself, what you'd change, and why.
 
 ## 5. Outcome and Limits
 

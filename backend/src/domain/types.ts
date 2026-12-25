@@ -5,6 +5,8 @@ export type SourceFileType = 'docx' | 'pdf' | 'txt'
 /** The authenticated caller. Produced by the auth boundary, never by request bodies. */
 export interface Caller {
   userId: string
+  /** A temporary demo account: extra limits apply. */
+  demo?: boolean
 }
 
 export interface MyEdit {

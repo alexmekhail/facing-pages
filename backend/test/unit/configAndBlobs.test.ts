@@ -10,8 +10,12 @@ describe('loadConfig (unit)', () => {
     expect(() => loadConfig({})).toThrow(/DATABASE_URL/)
   })
 
-  it('refuses to start in production because identity is simulated', () => {
-    expect(() => loadConfig({ DATABASE_URL: 'postgres://x', NODE_ENV: 'production' })).toThrow(/simulated/)
+  it('refuses to start in production without demo mode, because there are no real accounts', () => {
+    expect(() => loadConfig({ DATABASE_URL: 'postgres://x', NODE_ENV: 'production' })).toThrow(/no real user accounts/)
+  })
+
+  it('hosts the demo in production with tighter limits', () => {
+    expect(loadConfig({ DATABASE_URL: 'postgres://x', NODE_ENV: 'production', APP_MODE: 'demo' })).toMatchObject({ hosted: true, host: '0.0.0.0', maxParagraphs: 40 })
   })
 
   it('applies defaults and parses overrides', () => {

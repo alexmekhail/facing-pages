@@ -9,7 +9,7 @@ How agent-assisted changes are made in this repo. Agent-facing rules live in [`A
 | 3. Reproduce | Fixing a bug | Show the failure on a running system or in a test first | Failing output |
 | 4. Build | — | Smallest change that passes. Don't weaken a test to get there | Diff limited to the goal |
 | 5. Verify | Before every commit | `npm run verify` | Passing output |
-| 6. Verify in a browser | The change touches `src/live/`, `e2e/` or an API route | `npm run e2e` as well | Passing output |
+| 6. Verify in a browser | The change touches `src/`, `e2e/` or an API route | `npm run e2e` as well | Passing output |
 | 7. Challenge | A test is new, or a suite passes suspiciously easily | Break the code on purpose; the test must fail | Red, then green |
 | 8. Review | Before merging | A human reads the diff and can explain it without the agent | Note in the week's log |
 
@@ -19,7 +19,7 @@ How agent-assisted changes are made in this repo. Agent-facing rules live in [`A
 
 **One change tested.** Replace the instruction "run the backend tests" (`npm test`, used in Week 7) with "run `npm run verify`" (frontend build + backend type check + the same tests).
 
-**Method.** Same commit, same machine, eight defects seeded one at a time. The list was [committed before the first run](evidence/week-10/compare_checks.py). Everything was run twice ([run 1](evidence/week-10/results-run-1.md), [run 2](evidence/week-10/results-run-2.md)). `npm run e2e` is a reference column, not part of the comparison.
+**Method.** Same commit, same machine, eight defects seeded one at a time. The app was the earlier wireframe version (commit `eb29356`). The list was [committed before the first run](evidence/week-10/compare_checks.py). Everything was run twice ([run 1](evidence/week-10/results-run-1.md), [run 2](evidence/week-10/results-run-2.md)). `npm run e2e` is a reference column, not part of the comparison.
 
 | Defect | Old: `npm test` | New: `npm run verify` | Reference: `npm run e2e` |
 | --- | --- | --- | --- |

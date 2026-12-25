@@ -27,6 +27,11 @@ export function testConfig(overrides: Partial<Config> = {}): Config {
     maxParagraphs: 50,
     devTokens: { 'dev-alex': 'alex@example.test', 'dev-sam': 'sam@example.test' },
     fakeFailOnceMarker: '[fail-once]',
+    hosted: false,
+    anthropicApiKey: null,
+    anthropicBaseUrl: 'http://unused.invalid',
+    translationModel: 'test-model',
+    demo: { sessionHours: 24, sessionsPerDay: 100, paragraphsPerDay: 100, booksPerSession: 4 },
     ...overrides,
   }
 }
@@ -40,7 +45,7 @@ export async function freshSchema(): Promise<Db> {
 }
 
 export async function truncateAll(db: Db): Promise<void> {
-  await db.query('TRUNCATE paragraph_edit, paragraph, book_assignment, book, app_user CASCADE')
+  await db.query('TRUNCATE paragraph_edit, paragraph, book_assignment, book, app_user, source_file, demo_usage CASCADE')
 }
 
 export async function seedUsers(db: Db): Promise<{ alex: string; sam: string }> {

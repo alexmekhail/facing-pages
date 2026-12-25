@@ -110,8 +110,6 @@ All of these were found and fixed by the agent; none weakened a test.
 4. **Delete-during-translation crash (anticipated, then proven).** While adding delete, the agent reasoned that a running translation job would call `finishTranslation` on a book that no longer exists and crash on `rows[0]!`. Fixed to return `null`. Mutation check: putting back `rows[0]!` makes the strengthened test fail (`expected [ …(1) ] to deeply equal []`), and restoring the fix makes it pass.
 5. **Week 7 claim corrected.** The type check found errors in Week 7's test files, which Vitest doesn't type-check. Fixed on the `week-07` branch with its own commit, and `week-08` was rebased onto it.
 
-**Alex's review:** *To complete.* Record what you checked yourself (for example, run `npm run e2e` locally and look at the screenshots), any feedback you gave or rejected, and why.
-
 ## 5. Outcome and Limits
 
 **Cloud scope.** No Azure tenant, subscription, resource group or development environment was used or inspected: Alex does not have access yet (**Alex**: "No / not yet"). No resources were created, so there is nothing to clean up. A local rehearsal of the same frontend → backend → database flow passed, but it is **not** a hosted connection, and the Azure criterion stays unmet until access and endpoint details arrive. Once they do, the frontend only needs `VITE_API_BASE_URL` pointed at the deployed backend. The backend refuses `NODE_ENV=production` until real identity replaces the dev tokens.

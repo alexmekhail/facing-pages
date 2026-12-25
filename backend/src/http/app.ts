@@ -1,4 +1,4 @@
-import Fastify, { type FastifyInstance, type FastifyRequest } from 'fastify'
+import Fastify, { type FastifyError, type FastifyInstance, type FastifyRequest } from 'fastify'
 import cors from '@fastify/cors'
 import multipart from '@fastify/multipart'
 import { randomUUID } from 'node:crypto'
@@ -7,11 +7,15 @@ import type { Caller } from '../domain/types.js'
 import type { Authenticator } from '../auth/devAuth.js'
 import type { BookService } from '../services/bookService.js'
 import type { ReviewService } from '../services/reviewService.js'
+import type { DemoService } from '../demo/demoService.js'
 
 export interface AppDeps {
   books: BookService
   reviews: ReviewService
   auth: Authenticator
+  demo: DemoService
+  /** What the app may promise visitors. */
+  demoInfo: { real_engine: boolean; max_paragraphs: number }
   corsOrigins: string[]
   maxUploadBytes: number
   logger?: boolean | object
@@ -41,7 +45,7 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
     reply.header('x-request-id', req.id)
   })
 
-  app.setErrorHandler((err, req, reply) => {
+  app.setErrorHandler<FastifyError | AppError>((err, req, reply) => {
     if (err instanceof AppError) {
       return reply.status(err.status).send({ error: { code: err.code, message: err.message, ...err.details } })
     }
@@ -52,7 +56,7 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
     if (code === 'FST_INVALID_MULTIPART_CONTENT_TYPE' || code === 'FST_ERR_CTP_INVALID_MEDIA_TYPE') {
       return reply.status(415).send({ error: { code: 'unsupported_media_type', message: 'Unsupported request content type.' } })
     }
-    if (err.statusCode && err.statusCode >= 400 && err.statusCode < 500) {
+    if ('statusCode' in err && err.statusCode && err.statusCode >= 400 && err.statusCode < 500) {
       return reply.status(err.statusCode).send({ error: { code: 'bad_request', message: err.message } })
     }
     req.log.error({ err }, 'unhandled error')
@@ -63,6 +67,10 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
 
   /** Startup check only: proves the process answers, not that the review workflow works. */
   app.get('/api/v1/health', async () => ({ status: 'ok' }))
+
+  // Demo: what is available, and a new private session (no sign-in)
+  app.get('/api/v1/demo', async () => deps.demoInfo)
+  app.post('/api/v1/demo/sessions', async (_req, reply) => reply.status(201).send(await deps.demo.start()))
 
   // R3: list my books
   app.get('/api/v1/books', async (req) => ({ books: await deps.books.listBooks(await caller(req)) }))

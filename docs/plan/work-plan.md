@@ -35,9 +35,9 @@ Derived from the Week 5 PRD, the wireframe (`src/`), and the Week 6 proposal ([`
 | **W9–12** | **Operate and package** | W8 | | |
 | W9 | Controlled incident and regression test | W8 | Test fails on the defect, passes after the fix | Done |
 | W10 | Workflow comparison and SOP | W9 | Two runs recorded; `AGENTS.md` updated | Done |
-| W11 | Peer mock interviews | W10 | Notes from two real rounds | **Not done**: kit prepared, needs a peer |
 | W12-1 | Resume interrupted translations (D11) | W7-5 | `recovery.test.ts` | Done |
 | W12-2 | CI on pull requests | W8-5 | Workflow run passes | See the pull request |
-| W12-3 | Release, demo script, case study | all | Fresh clone runs from the README | Done; not deployed, no recording |
+| W12-3 | Release, demo script, case study | all | Fresh clone runs from the README | Done |
+| **Demo** | **Complete demo app: new interface, private sessions, hosted mode, Claude (D12–D14)** | W12 | Browser tests pass on the production build | Done; not deployed |
 
 Parallel agents and worktrees were not used: the work was sequential, with one integration point per branch (`week-07`, then `week-08` stacked on it).

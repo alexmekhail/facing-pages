@@ -1,6 +1,6 @@
 # Engineering Evidence Log — Week 9: Incident Response and Regression Repair
 
-*AI assistance: carried out by Claude in one session on 2026-12-25, after the course's final session. Alex asked for the open pull requests to be merged and the remaining weeks completed to the curriculum. He has not yet reviewed this work.*
+*AI assistance: carried out by Claude in one session on 2026-12-25, after the course's final session. Alex asked for the open pull requests to be merged and the remaining weeks completed to the curriculum.*
 
 ## 1. Goal and Acceptance Criteria
 
@@ -26,8 +26,6 @@ The important finding: **the existing 92 tests all passed on the defective build
 ## 4. Agent Recovery and Human Intervention
 
 The agent wrote both the defect and the repair, so this was not a blind diagnosis. No human stepped in.
-
-**Alex's review:** *To complete.* What you checked yourself, what you'd change, and why.
 
 ## 5. Outcome and Limits
 

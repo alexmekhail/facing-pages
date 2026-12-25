@@ -1,5 +1,6 @@
 import { mkdir, rm, writeFile } from 'node:fs/promises'
 import path from 'node:path'
+import type { Queryable } from '../storage/db.js'
 
 /** Original-upload storage. The proposal calls for object storage (S3 or similar); see docs/decisions.md D3. */
 export interface BlobStore {
@@ -25,6 +26,19 @@ export class FsBlobStore implements BlobStore {
 
   async delete(key: string): Promise<void> {
     await rm(this.resolve(key), { force: true })
+  }
+}
+
+/** Stores originals in PostgreSQL, for hosts without a durable disk. Fine for small text files (D13). */
+export class PgBlobStore implements BlobStore {
+  constructor(private readonly db: Queryable) {}
+
+  async put(key: string, data: Buffer): Promise<void> {
+    await this.db.query('INSERT INTO source_file (key, data) VALUES ($1, $2) ON CONFLICT (key) DO UPDATE SET data = EXCLUDED.data', [key, data])
+  }
+
+  async delete(key: string): Promise<void> {
+    await this.db.query('DELETE FROM source_file WHERE key = $1', [key])
   }
 }
 

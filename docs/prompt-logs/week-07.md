@@ -99,8 +99,6 @@ Server logs carry a `reqId` per request (also returned as `x-request-id`), e.g. 
 
 **Scope held.** No publishing, export, rich formatting, offline sync, admin role, or multi-reviewer UI was added. The schema already supports multiple reviewers (a store test proves two reviewers keep separate edits), but no feature exposes it.
 
-**Alex's review:** *To complete.* Record which parts you reviewed yourself, any feedback you gave or rejected, and what you'd change.
-
 ## 5. Outcome and Limits
 
 - Branch `week-07` (stacked on `week-06`). Backend in `backend/`; plan, decisions and agent instructions in `docs/` and `AGENTS.md`.

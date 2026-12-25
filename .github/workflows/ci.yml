@@ -38,9 +38,14 @@ jobs:
       - run: psql "$DATABASE_URL" -c 'CREATE DATABASE translation_review_test'
       - name: Build, type-check and backend tests
         run: npm run verify
-      - name: Browser tests against the real backend
+      - name: Browser tests on the production build
         run: |
-          npm --prefix backend run db:migrate
-          npm --prefix backend run db:seed
           npx playwright install --with-deps chromium
           npm run e2e
+        env:
+          E2E_HOSTED: '1'
+      - name: API image builds and answers
+        run: |
+          docker build -t facing-pages-api backend
+          docker run -d --name api --network host -e DATABASE_URL facing-pages-api
+          curl --retry 10 --retry-all-errors --retry-delay 1 -fsS http://127.0.0.1:3000/api/v1/health || (docker logs api; exit 1)

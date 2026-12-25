@@ -1,6 +1,6 @@
 # Agent Instructions
 
-Arabic → English translation-review MVP: a React wireframe/client (repo root, `src/`) and a TypeScript backend (`backend/`). One reviewer per book today; the schema is built so more reviewers can be added later.
+Facing Pages, an Arabic → English translation review app: a React client (repo root, `src/`) and a TypeScript backend (`backend/`). One reviewer per book today; the schema is built so more reviewers can be added later.
 
 ## Read first
 
@@ -18,7 +18,7 @@ npm run build                       # type-check + build
 # backend
 cd backend && npm install
 export DATABASE_URL=postgres://postgres@localhost:5432/translation_review
-npm run db:seed && npm run dev      # http://127.0.0.1:3000/api/v1
+npm run dev                         # http://127.0.0.1:3000/api/v1 (creates its tables)
 TEST_DATABASE_URL=postgres://postgres@localhost:5432/translation_review_test npm run check   # type-check + tests
 ```
 
@@ -28,7 +28,7 @@ Before every commit, from the repo root:
 
 ```bash
 npm run verify       # frontend build + backend type-check + all backend tests (needs TEST_DATABASE_URL)
-npm run e2e          # also required if you touched src/live/, e2e/ or an API route (needs DATABASE_URL, seeded)
+npm run e2e          # also required if you touched src/, e2e/ or an API route (needs DATABASE_URL)
 ```
 
 `npm test` alone is not enough: it missed 5 of 8 seeded defects that these two commands catch ([Week 10](docs/ai-workflow-sop.md)).
@@ -42,6 +42,7 @@ npm run e2e          # also required if you touched src/live/, e2e/ or an API ro
 - Never overwrite `paragraph.machine_en` from a reviewer action; reviewer text goes in `paragraph_edit`.
 - Saves are compare-and-set on `version`; don't add a write path that skips it.
 - Schema changes go in a new `backend/src/storage/migrations/NNN_*.sql`; never edit an applied migration.
-- Label anything simulated as simulated (identity, provider, blob storage). Don't claim real integrations work.
+- Don't promise visitors anything the server can't do: the app reads `GET /api/v1/demo` to know if a real engine is connected.
+- Dev tokens must never work in hosted mode (`APP_MODE=demo`), and demo limits must be checked before any paid translation.
 - When a check fails, fix the code or record why the expectation changed. Don't weaken a test to make it pass.
 - Every commit adds an entry to the changelog at the end of `README.md`.

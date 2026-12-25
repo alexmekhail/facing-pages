@@ -14,7 +14,7 @@ Outputs: [before](evidence/week-12/recovery-before.txt), [after](evidence/week-1
 
 **Change.** At startup, before accepting requests, the backend releases books left in `translating` and runs every waiting book again. Only missing paragraphs are translated.
 
-**Why not a job queue?** It is the right design for several servers, but it adds infrastructure to a single-process MVP. The cost is an explicit assumption, recorded in [D11](decisions.md#d11-interrupted-runs-resume-at-startup): with two instances, one starting up could take over a book the other is still translating.
+**Why not a job queue?** It is the right design for several servers, but it adds infrastructure to a single-process MVP. With several instances, one starting up must not take over a book another is still translating, so hosted mode only picks up books untouched for three minutes ([D11](decisions.md#d11-interrupted-runs-resume-at-startup)).
 
 **Proof** ([tests](../backend/test/component/recovery.test.ts), real PostgreSQL): a half-translated book finishes with exactly two provider calls and the saved correction intact; a book that was never started gets started; ready and failed books are left alone.
 

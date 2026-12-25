@@ -6,23 +6,26 @@ import { createDb } from './db.js'
 
 const MIGRATIONS_DIR = path.join(path.dirname(fileURLToPath(import.meta.url)), 'migrations')
 
-/** Applies each migrations/*.sql file once, in name order, recording it in schema_migration. */
+/**
+ * Applies each migrations/*.sql file once, in name order, recording it in schema_migration.
+ * One transaction under a lock, so instances starting together don't apply the same file twice.
+ */
 export async function migrate(db: Db): Promise<string[]> {
-  await db.query(`CREATE TABLE IF NOT EXISTS schema_migration (
-    name text PRIMARY KEY, applied_at timestamptz NOT NULL DEFAULT now())`)
-  const applied = new Set((await db.query<{ name: string }>('SELECT name FROM schema_migration')).rows.map((r) => r.name))
   const files = (await readdir(MIGRATIONS_DIR)).filter((f) => f.endsWith('.sql')).sort()
-  const ran: string[] = []
-  for (const file of files) {
-    if (applied.has(file)) continue
-    const sql = await readFile(path.join(MIGRATIONS_DIR, file), 'utf8')
-    await db.transaction(async (tx) => {
-      await tx.query(sql)
+  return db.transaction(async (tx) => {
+    await tx.query('SELECT pg_advisory_xact_lock(727001)')
+    await tx.query(`CREATE TABLE IF NOT EXISTS schema_migration (
+      name text PRIMARY KEY, applied_at timestamptz NOT NULL DEFAULT now())`)
+    const applied = new Set((await tx.query<{ name: string }>('SELECT name FROM schema_migration')).rows.map((r) => r.name))
+    const ran: string[] = []
+    for (const file of files) {
+      if (applied.has(file)) continue
+      await tx.query(await readFile(path.join(MIGRATIONS_DIR, file), 'utf8'))
       await tx.query('INSERT INTO schema_migration (name) VALUES ($1)', [file])
-    })
-    ran.push(file)
-  }
-  return ran
+      ran.push(file)
+    }
+    return ran
+  })
 }
 
 // CLI: npm run db:migrate

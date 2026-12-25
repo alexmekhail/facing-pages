@@ -2,7 +2,7 @@
 
 [![CI](https://github.com/alexmekhail/facing-pages/actions/workflows/ci.yml/badge.svg)](https://github.com/alexmekhail/facing-pages/actions/workflows/ci.yml)
 
-**[Try the live demo](https://arabic-english-translatorapp.vercel.app)** (no account needed)
+**[Try the live demo](https://facing-pages.vercel.app)** (no account needed)
 
 Review Arabic to English translations beside their source. Upload an Arabic text, get an English draft, and correct it paragraph by paragraph, with every change to the draft marked.
 
@@ -66,6 +66,7 @@ Every commit adds an entry here, newest first.
 
 ### 2026-12-25: Rename the repository to facing-pages
 - Links in the app and docs point to the new address; the old one redirects
+- Demo moved to https://facing-pages.vercel.app; the old address redirects
 
 ### 2026-12-25: Fix a flaky browser test
 - The ended-session test reloaded the page while the message could already be showing, so it sometimes failed in CI; it now loads the page once

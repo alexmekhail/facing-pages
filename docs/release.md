@@ -1,6 +1,6 @@
 # Deploying and Demoing
 
-Live at **https://arabic-english-translatorapp.vercel.app** (Vercel).
+Live at **https://facing-pages.vercel.app** (Vercel).
 
 ## Deploy to Vercel and Neon
 

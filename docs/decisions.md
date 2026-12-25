@@ -82,4 +82,4 @@ The API runs in a container that may pause after each response and loses its dis
 
 ## D14. Claude as the translation engine
 
-With `ANTHROPIC_API_KEY` set, drafts come from the Anthropic API, four paragraphs at a time; a cut-off reply counts as a failure, never as a short draft. Without a key, the app offers only its prepared sample text and says so. The upload form tells visitors their text is sent to Anthropic. **Not proven:** the integration is tested against a stub, and draft quality has not been assessed by a qualified translator.
+With `ANTHROPIC_API_KEY` set, drafts come from the Anthropic API, four paragraphs at a time; a cut-off reply counts as a failure, never as a short draft. Without a key, the app offers only its prepared sample text and says so. The upload form tells visitors their text is sent to Anthropic. The automated tests use a stub; the real API was checked by hand on the live site (2026-12-25, six paragraphs). **Not proven:** draft quality has not been assessed by a qualified translator.

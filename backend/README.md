@@ -10,7 +10,7 @@ TypeScript + Fastify API over PostgreSQL for the reviewer MVP. Implements routes
 | Services (`src/services`) | **Real** | Book, draft, review |
 | Storage (`src/storage`) | **Real** | PostgreSQL 16 via `pg`; tested against a real server |
 | Original-file storage (`src/blob`) | **Real** | PostgreSQL when hosted ([D13](../docs/decisions.md#d13-hosted-mode)), local disk in development |
-| Translation provider (`src/providers`) | **Real with a key, tested against a stub** | Claude ([D14](../docs/decisions.md#d14-claude-as-the-translation-engine)); prepared sample drafts without a key |
+| Translation provider (`src/providers`) | **Real with a key; tests use a stub, checked by hand on the live site** | Claude ([D14](../docs/decisions.md#d14-claude-as-the-translation-engine)); prepared sample drafts without a key |
 | Identity (`src/auth`, `src/demo`) | **Real, temporary** | Private 24-hour sessions ([D12](../docs/decisions.md#d12-private-demo-sessions)). Dev tokens `dev-alex`, `dev-sam` work only outside hosted mode |
 | Input parsing (`src/ingest`) | **Partial** | UTF-8 `.txt` only; `.docx`/`.pdf` → 415 ([D2](../docs/decisions.md#d2-only-utf-8-txt-is-parsed)) |
 | Restart recovery for translation runs | **Real** | Resumed at startup ([D11](../docs/decisions.md#d11-interrupted-runs-resume-at-startup)) |

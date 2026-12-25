@@ -14,7 +14,7 @@ Review Arabic to English translations beside their source. Upload an Arabic text
 - **Facing pages.** Arabic and English side by side; stacked on a phone.
 - **Autosave that doesn't lose work.** Typing during a slow save is kept. If the same paragraph changes in another tab, you choose which version wins.
 - **Fast review.** <kbd>Ctrl</kbd>/<kbd>⌘</kbd> + <kbd>Enter</kbd> marks a paragraph reviewed and moves to the next.
-- **Translation by Claude,** when an API key is set. Failed paragraphs can be retried on their own.
+- **Drafts by Claude.** Paste Arabic or upload a `.txt` file, and the Claude API drafts the English. Failed paragraphs can be retried on their own.
 - **Downloads** as English only, or Arabic and English.
 
 ## How it is built
@@ -24,7 +24,7 @@ flowchart LR
   UI["React + TypeScript"] -->|"/api/v1"| API["Fastify API"]
   API --> S["Services: books, drafts, reviews, demo"]
   S --> DB[("PostgreSQL")]
-  S -.->|"if a key is set"| C["Claude API"]
+  S -->|"drafts"| C["Claude API"]
 ```
 
 Points worth a look:
@@ -44,7 +44,7 @@ npm run dev:api        # terminal 1
 npm run dev            # terminal 2: http://localhost:5173
 ```
 
-Set `ANTHROPIC_API_KEY` for the API to translate your own text. To host it, see [Deploying and demoing](docs/release.md).
+Set `ANTHROPIC_API_KEY` to translate your own text; without it, only the sample text can be translated. To host it, see [Deploying and demoing](docs/release.md).
 
 ## Test it
 
@@ -63,6 +63,9 @@ Built with AI coding agents during the Career Advancement Program (CAP) 2.0. The
 ## Changelog
 
 Every commit adds an entry here, newest first.
+
+### 2026-12-25: Claude translation is live
+- The live demo now translates visitors' own Arabic text through the Claude API; docs updated and the live check recorded
 
 ### 2026-12-25: Rename the repository to facing-pages
 - Links in the app and docs point to the new address; the old one redirects

@@ -10,7 +10,7 @@
 | Retry | `409 nothing_to_retry` | Not needed |
 | Server log | Nothing | `resumed: 1` |
 
-Outputs: [before](evidence/week-12/recovery-before.txt), [after](evidence/week-12/recovery-after.txt).
+Outputs: [before](course/evidence/week-12/recovery-before.txt), [after](course/evidence/week-12/recovery-after.txt).
 
 **Change.** At startup, before accepting requests, the backend releases books left in `translating` and runs every waiting book again. Only missing paragraphs are translated.
 

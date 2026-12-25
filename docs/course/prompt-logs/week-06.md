@@ -13,7 +13,7 @@ Acceptance checks I used:
 - Routes cover create book, add paragraphs, read content, and save a correction, with permission rules for one book vs. every book.
 - At least one meaningful revision is recorded with its reason.
 
-Result: [`docs/architecture/proposal.md`](../architecture/proposal.md).
+Result: [`docs/architecture/proposal.md`](../../architecture/proposal.md).
 
 ## 2. Context and Architecture
 
@@ -63,7 +63,7 @@ Explicitly deferred instead of built: voting/consensus, reputation, real-time co
 
 ## 5. Outcome and Limits
 
-- Output: [`docs/architecture/proposal.md`](../architecture/proposal.md) (comparison, schema, ER and data-flow sketches, routes, trace, revision log).
+- Output: [`docs/architecture/proposal.md`](../../architecture/proposal.md) (comparison, schema, ER and data-flow sketches, routes, trace, revision log).
 - Status: deliverables 1–3 complete as a proposal; deliverable 4 partial until Alex's own challenge is recorded.
 - Limits: no hosting, auth provider, or translation engine chosen; data sizes are assumptions, not measurements; nothing here is implemented.
 - Workflow improvement: ask the AI to read the wireframe code *before* proposing a schema. Revision 3 would have been avoided.

@@ -1,6 +1,6 @@
 /**
- * External translation integration. The real engine is undecided (docs/decisions.md D4),
- * so the only implementation is the simulated FakeTranslationProvider below.
+ * External translation integration. With an API key the app uses ClaudeTranslationProvider
+ * (docs/decisions.md D14); without one, the simulated FakeTranslationProvider below.
  */
 export interface TranslationProvider {
   /** Recorded on the book as translation_engine. */

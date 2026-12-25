@@ -1,4 +1,4 @@
-import { MERCHANT_PARAGRAPHS } from '../fixtureDictionary.js'
+import { MERCHANT_PARAGRAPHS } from './fixtureDictionary.js'
 
 /** One paragraph of a sample book: Arabic, the rough draft, and optionally a finished review. */
 export interface SampleParagraph {

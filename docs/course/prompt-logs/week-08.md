@@ -6,15 +6,15 @@
 
 Make one bounded CRUD journey work against real storage, connect a small frontend page to the backend, and keep the claims about tests, integration, coverage and telemetry separate.
 
-**Journey:** create a book from an upload → read its ordered paragraphs → update a correction (and the title) → read the change → delete the book. Resources and contract: [`backend/README.md`](../../backend/README.md#api-contract-as-implemented).
+**Journey:** create a book from an upload → read its ordered paragraphs → update a correction (and the title) → read the change → delete the book. Resources and contract: [`backend/README.md`](../../../backend/README.md#api-contract-as-implemented).
 
 | Criterion | Status | Evidence |
 | --- | --- | --- |
-| Create / read / update / delete for the reviewed resources | Met | R1, R4, R6, R8, R9; [`crudJourney.test.ts`](../../backend/test/component/crudJourney.test.ts) |
+| Create / read / update / delete for the reviewed resources | Met | R1, R4, R6, R8, R9; [`crudJourney.test.ts`](../../../backend/test/component/crudJourney.test.ts) |
 | Stored state checked, not just status codes | Met | Journey test counts `book`, `paragraph`, `paragraph_edit`, `book_assignment` rows and checks the blob at each step; smoke script checks the file on disk |
 | Paragraph order, relationships and reviewer edits preserved | Met | Order asserted after create and reload; machine text unchanged after edits; deleting one book leaves another's edits intact |
 | Meaningful failures | Met | Missing/malformed id (400), unknown id (404), invalid title (400, title unchanged), unassigned user (404), assigned non-owner (403, nothing changed), stale save (409, text kept), delete during translation (no crash, nothing recreated), blob cleanup failure (delete stands, leftover reported) |
-| Boundaries labeled real / simulated / unimplemented | Met | [`backend/README.md`](../../backend/README.md#boundary-status); banner on the live page |
+| Boundaries labeled real / simulated / unimplemented | Met | [`backend/README.md`](../../../backend/README.md#boundary-status); banner on the live page |
 | Frontend page calls the backend and shows real data | Met | `#/live`, `#/live/:id`; Playwright run below |
 | Shows backend address, request/response path, loading, empty, failure | Met | Backend banner, request log with status and request id, loading text, empty state, `ErrorBox` |
 | One useful mutation | Met (several) | Save correction, mark done, rename, delete, upload |
@@ -26,7 +26,7 @@ Make one bounded CRUD journey work against real storage, connect a small fronten
 
 Started from the Week 7 backend and the Week 6 resource design. Two additions were needed for a full CRUD journey: rename (an update of the book itself) and delete. Neither was in the Week 6 route list.
 
-**Decision D10, owner-only rename and delete** ([`decisions.md`](../decisions.md#d10-delete-and-rename-are-owner-only-week-8)). Delete removes every reviewer's work, so only the uploader may do it. An assigned non-owner gets `403` (they already know the book exists); an unassigned user still gets `404`. This separates access to one book (assignment) from authority over the book (ownership), and it keeps working once more reviewers are added. The tradeoff: there is still no admin route that can delete any book.
+**Decision D10, owner-only rename and delete** ([`decisions.md`](../../decisions.md#d10-delete-and-rename-are-owner-only-week-8)). Delete removes every reviewer's work, so only the uploader may do it. An assigned non-owner gets `403` (they already know the book exists); an unassigned user still gets `404`. This separates access to one book (assignment) from authority over the book (ownership), and it keeps working once more reviewers are added. The tradeoff: there is still no admin route that can delete any book.
 
 **Frontend shape.** A separate `#/live` area instead of rewiring the wireframe's mock screens. The brief asks for a verification surface, not a redesign, and the mock screens stay useful for previewing states the backend can't produce yet (scanned PDF, page limit). The live review screen uses an explicit **Save** button instead of the wireframe's autosave. That makes each request visible in the request log and keeps the conflict path easy to see. Autosave is a later step.
 

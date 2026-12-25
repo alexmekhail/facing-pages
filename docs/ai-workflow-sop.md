@@ -19,7 +19,7 @@ How agent-assisted changes are made in this repo. Agent-facing rules live in [`A
 
 **One change tested.** Replace the instruction "run the backend tests" (`npm test`, used in Week 7) with "run `npm run verify`" (frontend build + backend type check + the same tests).
 
-**Method.** Same commit, same machine, eight defects seeded one at a time. The app was the earlier wireframe version (commit `eb29356`). The list was [committed before the first run](evidence/week-10/compare_checks.py). Everything was run twice ([run 1](evidence/week-10/results-run-1.md), [run 2](evidence/week-10/results-run-2.md)). `npm run e2e` is a reference column, not part of the comparison.
+**Method.** Same commit, same machine, eight defects seeded one at a time. The app was the earlier wireframe version (commit `eb29356`). The list was [committed before the first run](course/evidence/week-10/compare_checks.py). Everything was run twice ([run 1](course/evidence/week-10/results-run-1.md), [run 2](course/evidence/week-10/results-run-2.md)). `npm run e2e` is a reference column, not part of the comparison.
 
 | Defect | Old: `npm test` | New: `npm run verify` | Reference: `npm run e2e` |
 | --- | --- | --- | --- |
@@ -45,8 +45,8 @@ How agent-assisted changes are made in this repo. Agent-facing rules live in [`A
 
 ## Three cases from this project
 
-1. **Autonomous work helped (Week 8).** The browser test showed the "done" checkbox lagging until the server replied. The agent diagnosed it, fixed it and re-ran the test without help ([log](prompt-logs/week-08.md#4-agent-recovery-and-human-intervention)). It worked because the check was precise.
-2. **Human judgment was needed (Week 6).** The agent's first schema stored one final translation per paragraph. Alex pointed out that the product should grow into crowdsourced review, which moved corrections into a per-reviewer table ([log](prompt-logs/week-06.md#4-agent-recovery-and-human-intervention)). No test could have caught this: the first schema met the requirements as written.
+1. **Autonomous work helped (Week 8).** The browser test showed the "done" checkbox lagging until the server replied. The agent diagnosed it, fixed it and re-ran the test without help ([log](course/prompt-logs/week-08.md#4-agent-recovery-and-human-intervention)). It worked because the check was precise.
+2. **Human judgment was needed (Week 6).** The agent's first schema stored one final translation per paragraph. Alex pointed out that the product should grow into crowdsourced review, which moved corrections into a per-reviewer table ([log](course/prompt-logs/week-06.md#4-agent-recovery-and-human-intervention)). No test could have caught this: the first schema met the requirements as written.
 3. **Passing tests were not enough (Week 9).** 92 tests passed on a build that ran 1,502 queries to open one book ([incident](incidents/week-09-query-count.md)). Measurement found it; step 7 exists because of this.
 
 ## Extra agents

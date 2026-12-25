@@ -1,5 +1,5 @@
 /**
- * Synthetic sample: invented Arabic sentences from the wireframe's mock data (src/mockData.ts),
+ * Synthetic sample: invented Arabic sentences from the original wireframe,
  * with deliberately rough English drafts. Used by the SIMULATED fake provider and by tests.
  * Not reviewed by a qualified translator; not domain validation.
  */

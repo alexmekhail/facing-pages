@@ -7,7 +7,7 @@ import { BackgroundTasks } from '../../src/services/background.js'
 import { DraftService } from '../../src/services/draftService.js'
 import { BookService } from '../../src/services/bookService.js'
 import { ReviewService } from '../../src/services/reviewService.js'
-import { FIXTURE_DICTIONARY } from '../../src/fixtureDictionary.js'
+import { FIXTURE_DICTIONARY } from '../../src/demo/fixtureDictionary.js'
 import type { Caller } from '../../src/domain/types.js'
 import { fixture, freshSchema, seedUsers, truncateAll } from '../helpers.js'
 

@@ -3,7 +3,7 @@ import type { Container } from '../../src/container.js'
 import { createContainer } from '../../src/container.js'
 import { MemoryBlobStore } from '../../src/blob/blobStore.js'
 import type { TranslationProvider } from '../../src/providers/translationProvider.js'
-import { FIXTURE_DICTIONARY } from '../../src/fixtureDictionary.js'
+import { FIXTURE_DICTIONARY } from '../../src/demo/fixtureDictionary.js'
 import { fixture, freshSchema, multipartBody, seedUsers, testConfig, truncateAll } from '../helpers.js'
 
 /**

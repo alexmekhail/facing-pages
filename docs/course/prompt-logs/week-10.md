@@ -4,7 +4,7 @@
 
 ## 1. Goal and Acceptance Criteria
 
-Test one workflow change fairly. Result and SOP: [`ai-workflow-sop.md`](../ai-workflow-sop.md).
+Test one workflow change fairly. Result and SOP: [`ai-workflow-sop.md`](../../ai-workflow-sop.md).
 
 | Criterion | Status | Evidence |
 | --- | --- | --- |

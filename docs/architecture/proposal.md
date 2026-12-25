@@ -1,6 +1,6 @@
 # Week 6 Architecture Proposal: Translation Review App
 
-*Proposed design, not an implementation. Written 2026-10-22 by Alex Mekhail with AI assistance (Claude); see [`../prompt-logs/week-06.md`](../prompt-logs/week-06.md). Source of truth for the PRD and UX: the Week 5 PRD and this repository's wireframe (`src/`).*
+*Proposed design, not an implementation. Written 2026-10-22 by Alex Mekhail with AI assistance (Claude); see [`course/prompt-logs/week-06.md`](../course/prompt-logs/week-06.md). Source of truth for the PRD and UX: the Week 5 PRD and this repository's [original wireframe](https://github.com/alexmekhail/facing-pages/tree/079ac85).*
 
 ## Summary
 

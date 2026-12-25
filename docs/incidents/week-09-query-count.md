@@ -35,7 +35,7 @@ The gaps are short because an agent both injected and repaired the defect. This 
 
 | Hypothesis | Predicts | Observed | Verdict |
 | --- | --- | --- | --- |
-| One slow query (missing index or bad plan) | A single statement takes most of the time | The paragraph read executes in 0.9 ms for 1,500 rows ([plan](../evidence/week-09/4-hypothesis-check.txt)) | Rejected |
+| One slow query (missing index or bad plan) | A single statement takes most of the time | The paragraph read executes in 0.9 ms for 1,500 rows ([plan](../course/evidence/week-09/4-hypothesis-check.txt)) | Rejected |
 | Bigger response to serialize | Payload grows versus baseline | Identical: 264 KB in both | Rejected |
 | One query per paragraph | Statements = paragraphs + 2 | 7, 102, 502, 1,502 | **Confirmed** |
 
@@ -43,7 +43,7 @@ Counting statements was the deciding check. Timing alone fits all three.
 
 ## Cause and recovery
 
-`getBook` fetched each paragraph's edit inside a loop instead of using a `LEFT JOIN`. Tests missed it because fixtures have five paragraphs and assertions look at results, not at how they were fetched. The fix restores the join. Evidence: [red](../evidence/week-09/5-regression-red.txt), [green](../evidence/week-09/6-regression-green.txt), [full suite](../evidence/week-09/7-recovery-full-suite.txt), [measurement](../evidence/week-09/8-recovery-measure.txt).
+`getBook` fetched each paragraph's edit inside a loop instead of using a `LEFT JOIN`. Tests missed it because fixtures have five paragraphs and assertions look at results, not at how they were fetched. The fix restores the join. Evidence: [red](../course/evidence/week-09/5-regression-red.txt), [green](../course/evidence/week-09/6-regression-green.txt), [full suite](../course/evidence/week-09/7-recovery-full-suite.txt), [measurement](../course/evidence/week-09/8-recovery-measure.txt).
 
 ## Prevention
 

@@ -6,7 +6,7 @@ Facing Pages, an Arabic → English translation review app: a React client (repo
 
 - Product and design: [`docs/architecture/proposal.md`](docs/architecture/proposal.md) (schema, routes R1–R7).
 - Why things are the way they are: [`docs/decisions.md`](docs/decisions.md). Don't silently reverse a decision there; propose a change instead.
-- Plan and status: [`docs/plan/work-plan.md`](docs/plan/work-plan.md).
+- Plan and status: [`docs/course/work-plan.md`](docs/course/work-plan.md).
 
 ## Commands
 

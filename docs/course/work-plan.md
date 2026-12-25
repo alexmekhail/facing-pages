@@ -1,6 +1,6 @@
 # Work Plan: Reviewer Backend (Weeks 7–8)
 
-Derived from the Week 5 PRD, the wireframe (`src/`), and the Week 6 proposal ([`../architecture/proposal.md`](../architecture/proposal.md)). Reviewed before execution; status updated as work landed.
+Derived from the Week 5 PRD, the [original wireframe](https://github.com/alexmekhail/facing-pages/tree/079ac85), and the Week 6 proposal ([`../architecture/proposal.md`](../architecture/proposal.md)). Reviewed before execution; status updated as work landed.
 
 **MVP boundary.** One reviewer per book, Arabic → English, paragraph-level review, machine-vs-final diff, done never locks. Out: publishing, export, rich formatting, offline sync, multiple concurrent reviewers as a feature (the schema allows it), admin access to all books, cloud deployment.
 

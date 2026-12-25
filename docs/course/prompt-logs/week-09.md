@@ -4,7 +4,7 @@
 
 ## 1. Goal and Acceptance Criteria
 
-Inject one defect, diagnose it from evidence, protect the fix, and report it. Report: [`incidents/week-09-query-count.md`](../incidents/week-09-query-count.md).
+Inject one defect, diagnose it from evidence, protect the fix, and report it. Report: [`docs/incidents/week-09-query-count.md`](../../incidents/week-09-query-count.md).
 
 | Criterion | Status | Evidence |
 | --- | --- | --- |

@@ -56,13 +56,17 @@ E2E_HOSTED=1 npm run e2e   # browser tests on the production build (first: npx p
 
 ## More
 
-[Deploying and demoing](docs/release.md), [API](backend/README.md), [design decisions](docs/decisions.md), [original architecture proposal](docs/architecture/proposal.md), [a bug fixed: interrupted translations](docs/case-study-interrupted-translations.md), [a slow query caught](docs/incidents/week-09-query-count.md), [how AI agents were used and checked](docs/ai-workflow-sop.md).
+[Deploying and demoing](docs/release.md), [API](backend/README.md), [design decisions](docs/decisions.md), [original architecture proposal](docs/architecture/proposal.md), [a bug fixed: interrupted translations](docs/case-study-interrupted-translations.md), [a slow query caught](docs/incidents/week-09-query-count.md), [how AI agents were used and checked](docs/ai-workflow-sop.md), [course records](docs/course/README.md).
 
 Built with AI coding agents during the Career Advancement Program (CAP) 2.0. The sample texts are invented.
 
 ## Changelog
 
 Every commit adds an entry here, newest first.
+
+### 2026-12-25: Tidy the file structure
+- Work plan, prompt logs and evidence moved to `docs/course/`, with a short index; links updated
+- Sample sentences moved to `backend/src/demo/`; removed an unused screenshot and corrected an outdated comment about the translation engine
 
 ### 2026-12-25: README cleanup
 - Removed the last mention of the old demo address
@@ -82,7 +86,7 @@ Every commit adds an entry here, newest first.
 - Deployment guide: corrected Root Directory step, and what was checked on the live site
 
 ### 2026-12-25: Complete demo app
-- New interface on the real backend: welcome page, library, facing-page review with autosave, marked changes, keyboard review, downloads. The mock wireframe is gone (last version: `28fe57a`)
+- New interface on the real backend: welcome page, library, facing-page review with autosave, marked changes, keyboard review, downloads. The mock wireframe is gone ([browse the original](https://github.com/alexmekhail/facing-pages/tree/079ac85))
 - Private 24-hour demo sessions, daily limits and cleanup (D12)
 - Hosted mode, API Dockerfile and `vercel.json` (D13); optional Claude translation (D14)
 - Fixes: a dropped idle database connection no longer stops the server; instances starting together no longer race on migrations; Fastify 5
@@ -108,8 +112,8 @@ Every commit adds an entry here, newest first.
 - Backend: owner-only rename (`PATCH /books/:id`) and delete (`DELETE /books/:id`, cascades, removes the original file); a book deleted mid-translation no longer crashes the run
 - Tests: CRUD journey component test checking rows and blobs at every step (89 backend tests total); `backend/scripts/smoke.sh` now covers the whole journey over real HTTP
 - Frontend: `#/live` and `#/live/:id` screens wired to the real API, with backend address, request log, loading/empty/error states, save conflicts handled without losing text
-- `e2e/live.spec.ts`: Playwright run against the real backend; screenshots in `docs/evidence/week-08/`
-- `docs/prompt-logs/week-08.md`; decisions D10 (owner-only delete/rename) and work plan updated; Azure connection blocked (no access)
+- `e2e/live.spec.ts`: Playwright run against the real backend; screenshots in `docs/course/evidence/week-08/`
+- `docs/course/prompt-logs/week-08.md`; decisions D10 (owner-only delete/rename) and work plan updated; Azure connection blocked (no access)
 
 ### 2026-11-05: Fix type errors in backend tests
 - Three `rows[0]` possibly-undefined errors in `backend/test/component/store.test.ts` (Vitest does not type-check)
@@ -119,11 +123,11 @@ Every commit adds an entry here, newest first.
 - `backend/`: TypeScript + Fastify API on PostgreSQL implementing routes R1, R3–R7 (create from .txt upload, list, read in order, retry drafts, save correction with version check, mark done)
 - Simulated boundaries, labeled as such: dev-token identity, fake translation provider, local-disk original storage
 - 79 unit and component tests (component tests run against real PostgreSQL), plus `backend/scripts/smoke.sh` for a running server
-- `AGENTS.md`, `docs/decisions.md`, `docs/plan/work-plan.md`, `docs/prompt-logs/week-07.md`, `docker-compose.yml` for local Postgres
+- `AGENTS.md`, `docs/decisions.md`, `docs/course/work-plan.md`, `docs/course/prompt-logs/week-07.md`, `docker-compose.yml` for local Postgres
 
 ### 2026-11-05: Week 6 architecture proposal
 - `docs/architecture/proposal.md`: PostgreSQL vs. Firestore comparison, full schema, data-flow and ER sketches, book/paragraph API routes, one traced operation, revision log
-- `docs/prompt-logs/week-06.md`: evidence log for the design work
+- `docs/course/prompt-logs/week-06.md`: evidence log for the design work
 
 ### 2026-10-22: Initial commit
 - Clickable wireframe with all six screen areas: sign in, document list, upload, translating, review, and empty/error states

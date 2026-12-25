@@ -8,17 +8,17 @@ Smallest useful reviewer backend from the Week 6 proposal: manage a book, return
 
 | Criterion | Status | Evidence |
 | --- | --- | --- |
-| Reviewed work hierarchy with MVP boundary and open decisions | Met | [`docs/plan/work-plan.md`](../plan/work-plan.md) |
+| Reviewed work hierarchy with MVP boundary and open decisions | Met | [`docs/course/work-plan.md`](../work-plan.md) |
 | Create/read book with ordered paragraphs | Met | R1, R3, R4; `store.test.ts` ordering test |
 | Save corrections and review state without losing work | Met | R6, R7; conflict and invalid-save tests |
 | Translation draft orchestration | Met (simulated provider) | `DraftService`; retry tests |
-| Boundaries labeled real / simulated / missing | Met | [`backend/README.md`](../../backend/README.md#boundary-status) |
+| Boundaries labeled real / simulated / missing | Met | [`backend/README.md`](../../../backend/README.md#boundary-status) |
 | Unit + component tests with fixtures, actual results | Met | Section 3 |
-| Setup/run/test docs, `AGENTS.md`, decision record | Met | `backend/README.md`, [`AGENTS.md`](../../AGENTS.md), [`docs/decisions.md`](../decisions.md) |
+| Setup/run/test docs, `AGENTS.md`, decision record | Met | `backend/README.md`, [`AGENTS.md`](../../../AGENTS.md), [`docs/decisions.md`](../../decisions.md) |
 | Walkthrough: one success, one failure | Met | `scripts/smoke.sh` output below |
-| Real translation engine | Unmet (by design) | Engine undecided ([D4](../decisions.md#d4-fake-translation-provider)) |
-| Real object storage, real identity | Unmet (by design) | [D1](../decisions.md#d1-simulated-identity), [D3](../decisions.md#d3-originals-on-local-disk) |
-| .docx / .pdf input | Partial | `.txt` only ([D2](../decisions.md#d2-only-utf-8-txt-is-parsed)) |
+| Real translation engine | Unmet (by design) | Engine undecided ([D4](../../decisions.md#d4-fake-translation-provider)) |
+| Real object storage, real identity | Unmet (by design) | [D1](../../decisions.md#d1-simulated-identity), [D3](../../decisions.md#d3-originals-on-local-disk) |
+| .docx / .pdf input | Partial | `.txt` only ([D2](../../decisions.md#d2-only-utf-8-txt-is-parsed)) |
 
 ## 2. Context and Architecture
 
@@ -35,7 +35,7 @@ Inputs verified before planning: the Week 6 proposal (schema, R1–R7), the wire
 
 **Deliberate changes from the Week 6 proposal**, recorded rather than silently made:
 
-- R2 runs inside R1's transaction, not as a separate internal route ([D7](../decisions.md#d7-r2-folded-into-r1)). Tradeoff: no partially created books, but the "add paragraphs later" capability is gone until a real need appears.
+- R2 runs inside R1's transaction, not as a separate internal route ([D7](../../decisions.md#d7-r2-folded-into-r1)). Tradeoff: no partially created books, but the "add paragraphs later" capability is gone until a real need appears.
 - `GET` responses add `is_owner` (needed by Week 8's owner-only delete).
 - Extra constraint: a `translated` paragraph must have `machine_en` (database `CHECK`).
 
@@ -89,7 +89,7 @@ Server logs carry a `reqId` per request (also returned as `x-request-id`), e.g. 
 
 ## 4. Agent Recovery and Human Intervention
 
-**Defect found by tests and fixed (agent).** The first `DevTokenAuthenticator` cached token → user id. Five HTTP component tests failed (`expected [] to have a length of 1`, `expected 400 to be 404`) because the cache kept the user id from an earlier test after users were deleted and re-created. Diagnosis: a cache like that would also be wrong if a user were deleted in real use. Fix: removed the cache; the unit test now asserts a lookup per request. Recorded as [D9](../decisions.md#d9-no-token-cache).
+**Defect found by tests and fixed (agent).** The first `DevTokenAuthenticator` cached token → user id. Five HTTP component tests failed (`expected [] to have a length of 1`, `expected 400 to be 404`) because the cache kept the user id from an earlier test after users were deleted and re-created. Diagnosis: a cache like that would also be wrong if a user were deleted in real use. Fix: removed the cache; the unit test now asserts a lookup per request. Recorded as [D9](../../decisions.md#d9-no-token-cache).
 
 **Environment problems (agent).** (1) Vitest loaded the frontend's PostCSS/Tailwind config from the repo root and crashed; fixed by giving the backend's Vitest config an empty PostCSS config. (2) The local Postgres server was stopped between turns and its data directory's permissions broke; it was re-created and run as a tracked background process. Neither changed any test expectation.
 

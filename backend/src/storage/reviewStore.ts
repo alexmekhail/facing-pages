@@ -211,6 +211,19 @@ export class PgReviewStore implements DraftStore {
     return r.rowCount === 1
   }
 
+  /**
+   * Startup only: releases books a stopped process left in `translating` and returns every book
+   * still waiting for drafts, oldest first. Assumes a single backend process (docs/decisions.md D11):
+   * a second live process could have its running book released.
+   */
+  async releaseInterrupted(): Promise<string[]> {
+    return this.db.transaction(async (tx) => {
+      await tx.query(`UPDATE book SET pipeline_status = 'uploaded', updated_at = now() WHERE pipeline_status = 'translating'`)
+      const r = await tx.query<{ id: string }>(`SELECT id FROM book WHERE pipeline_status = 'uploaded' ORDER BY created_at, id`)
+      return r.rows.map((row) => row.id)
+    })
+  }
+
   async pendingParagraphs(bookId: string): Promise<{ id: string; source_ar: string }[]> {
     const r = await this.db.query<{ id: string; source_ar: string }>(
       `SELECT id, source_ar FROM paragraph

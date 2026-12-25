@@ -3,8 +3,10 @@ import { createContainer } from './container.js'
 import { migrate } from './storage/migrate.js'
 
 const config = loadConfig()
-const { app, db } = await createContainer(config, { logger: { level: process.env.LOG_LEVEL ?? 'info' } })
+const { app, db, books } = await createContainer(config, { logger: { level: process.env.LOG_LEVEL ?? 'info' } })
 await migrate(db)
+const resumed = await books.resumeInterrupted()
+if (resumed > 0) app.log.info({ resumed }, 'resumed interrupted translation runs')
 await app.listen({ port: config.port, host: config.host })
 app.log.info(`Translation provider: fake (simulated). Identity: dev tokens (simulated).`)
 

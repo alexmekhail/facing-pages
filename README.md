@@ -141,6 +141,12 @@ npm run e2e                       # screenshots go to docs/evidence/week-08/
 
 Every commit adds an entry here, newest first.
 
+### 2026-12-25: Resume interrupted translations; CI
+- Fix: a book whose translation was cut off by a restart stayed in `translating` forever and could not be retried. The backend now resumes it at startup (D11); 3 component tests
+- `npm run verify` at the root: frontend build + backend type check + all backend tests
+- `.github/workflows/ci.yml`: runs `verify` and the browser tests on pull requests and `main`
+- Stop tracking `test-results/`
+
 ### 2026-11-05: Remove hardcoded database password
 - `docker-compose.yml` reads `POSTGRES_PASSWORD` from the environment or a git-ignored `.env` instead of a literal (flagged by GitGuardian; it was only a local default, but no password belongs in the repo)
 - `backend/.env.example` uses a `CHANGE_ME` placeholder

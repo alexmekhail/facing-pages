@@ -17,6 +17,7 @@ export interface Container {
   db: Db
   store: PgReviewStore
   background: BackgroundTasks
+  books: BookService
   provider: TranslationProvider
   blobs: BlobStore
 }
@@ -55,5 +56,5 @@ export async function createContainer(
     await background.drain()
     await db.close()
   })
-  return { app, db, store, background, provider, blobs }
+  return { app, db, store, background, books, provider, blobs }
 }

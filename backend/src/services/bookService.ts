@@ -73,6 +73,17 @@ export class BookService {
     return { retried_count: retried }
   }
 
+  /** Called once at startup, before listening. Returns how many books were resumed (docs/decisions.md D11). */
+  async resumeInterrupted(): Promise<number> {
+    const ids = await this.store.releaseInterrupted()
+    for (const id of ids) {
+      this.background.run(async () => {
+        await this.drafts.translateBook(id)
+      })
+    }
+    return ids.length
+  }
+
   async setCompleted(caller: Caller, bookId: unknown, body: unknown): Promise<{ completed_at: string | null }> {
     const id = requireId(bookId, 'bookId')
     const completed = (body as { completed?: unknown } | null)?.completed

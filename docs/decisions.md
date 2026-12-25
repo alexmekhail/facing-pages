@@ -10,11 +10,12 @@ Consequential design decisions, newest last. Each says what was decided, why, an
 | D3 | Originals on local disk behind `BlobStore` | Temporary |
 | D4 | Fake translation provider behind `TranslationProvider` | Temporary |
 | D5 | Paragraph count stands in for the page limit | Temporary |
-| D6 | In-process, non-durable translation runs | Temporary |
+| D6 | In-process, non-durable translation runs | Temporary; restart gap closed by D11 |
 | D7 | R2 is a service step inside R1's transaction, not an HTTP route | Accepted (Week 7) |
 | D8 | TypeScript + Fastify for the backend | Accepted (Week 7) |
 | D9 | No token cache in the authenticator | Accepted (Week 7) |
 | D10 | Owner-only delete and rename; 403 for assigned non-owners | Accepted (Week 8) |
+| D11 | Interrupted translation runs resume at startup (single process) | Accepted (Week 12) |
 
 ## D0. PostgreSQL, object storage, per-reviewer edits (Week 6)
 
@@ -59,3 +60,9 @@ The first version cached token → user id. The HTTP component tests found that 
 ## D10. Delete and rename are owner-only (Week 8)
 
 Delete removes the book for everyone, including other reviewers' edits, so only the uploader (`book.owner_id`) may delete or rename. An assigned reviewer who is not the owner gets `403`: they already know the book exists, so hiding it adds nothing. A user with no assignment still gets `404`. This separates access to one book (assignment) from authority over the book itself (ownership). There is still no admin access to every book.
+
+## D11. Interrupted runs resume at startup
+
+D6 left a book stuck in `translating` if the process stopped mid-run, and the retry route refused it (`409 nothing_to_retry`), so a reviewer had no way out. Now `server.ts` calls `BookService.resumeInterrupted()` before listening: books in `translating` go back to `uploaded`, and every waiting book is run again. Only `pending` paragraphs are translated, so finished drafts and saved corrections are untouched.
+
+**Assumes one backend process.** A second instance starting up would release a book the first is still translating. **Rejected for now:** a durable job queue; it is the right answer for several instances, but it is new infrastructure for a single-process MVP. **Changes when** more than one instance runs: replace with a job table and leases. **Still open:** a storage error in the middle of a run (process alive) leaves the book waiting until the next restart.

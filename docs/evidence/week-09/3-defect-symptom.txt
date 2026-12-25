@@ -1,0 +1,5 @@
+paragraphs | queries | median ms | payload KB
+         5 |       7 |       1.2 | 1
+       100 |     102 |      10.5 | 18
+       500 |     502 |      42.0 | 88
+      1500 |    1502 |     124.1 | 264

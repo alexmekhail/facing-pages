@@ -128,7 +128,7 @@ Browser end-to-end check (needs Postgres, `DATABASE_URL` and seeded users; start
 
 ```bash
 npx playwright install chromium   # once
-npm run e2e                       # screenshots go to docs/evidence/week-08/
+npm run e2e                       # screenshots: test-results/ (SAVE_EVIDENCE=1 updates docs/evidence/week-08/)
 ```
 
 ## Out of scope for this wireframe

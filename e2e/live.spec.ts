@@ -4,12 +4,14 @@ import path from 'node:path'
 /**
  * Week 8: the live frontend page against the running backend and its PostgreSQL database.
  * Real: browser, HTTP, backend, database. Simulated: dev-token identity, fake translation provider.
- * Screenshots go to docs/evidence/week-08/.
+ * Screenshots go to test-results/screenshots/, or docs/evidence/week-08/ with SAVE_EVIDENCE=1.
  */
 const API = 'http://127.0.0.1:3000/api/v1'
 const AUTH = { authorization: 'Bearer dev-alex' }
 const FIXTURE = path.resolve('backend/test/fixtures/merchant.txt') // run from the repo root
-const shot = (page: Page, name: string) => page.screenshot({ path: `docs/evidence/week-08/${name}.png`, fullPage: true })
+// Committed evidence is only rewritten on request; ordinary runs write to the git-ignored test-results/.
+const SHOTS = process.env.SAVE_EVIDENCE ? 'docs/evidence/week-08' : 'test-results/screenshots'
+const shot = (page: Page, name: string) => page.screenshot({ path: `${SHOTS}/${name}.png`, fullPage: true })
 
 test.describe.configure({ mode: 'serial' })
 

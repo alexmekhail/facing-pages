@@ -27,7 +27,6 @@ DEFECTS = [
 def run(cmd):
     t = time.time()
     ok = subprocess.run(cmd, shell=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL).returncode == 0
-    subprocess.run("pkill -f src/server.ts; pkill -f 'vite --port 5173'; git checkout -q docs/evidence/week-08", shell=True)
     return ok, time.time() - t
 
 if subprocess.run("git diff --quiet", shell=True).returncode: sys.exit("tree is not clean")

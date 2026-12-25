@@ -4,7 +4,7 @@
 
 **[Try the live demo](https://facing-pages.vercel.app)** (no account needed)
 
-Review Arabic to English translations beside their source. Upload an Arabic text, get an English draft, and correct it paragraph by paragraph, with every change to the draft marked.
+Review Arabic to English translations beside their source. Upload an Arabic text, get an English draft from Claude, and correct it paragraph by paragraph, with every change to the draft marked.
 
 ![Review screen: English on the left page, Arabic on the right, corrections marked](docs/images/review.png)
 
@@ -64,6 +64,9 @@ Built with AI coding agents during the Career Advancement Program (CAP) 2.0. The
 
 Every commit adds an entry here, newest first.
 
+### 2026-12-25: README cleanup
+- Removed the last mention of the old demo address
+
 ### 2026-12-25: Claude translation is live
 - The live demo now translates visitors' own Arabic text through the Claude API; docs updated and the live check recorded
 
@@ -75,7 +78,7 @@ Every commit adds an entry here, newest first.
 - The ended-session test reloaded the page while the message could already be showing, so it sometimes failed in CI; it now loads the page once
 
 ### 2026-12-25: Live demo
-- Deployed at https://arabic-english-translatorapp.vercel.app; README links to it and shows the CI status
+- Deployed on Vercel; README links to the demo and shows the CI status
 - Deployment guide: corrected Root Directory step, and what was checked on the live site
 
 ### 2026-12-25: Complete demo app

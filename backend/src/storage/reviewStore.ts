@@ -139,22 +139,27 @@ export class PgReviewStore implements DraftStore {
     if (!book) return null
     // Reading order is only guaranteed by an explicit ORDER BY (docs/architecture/proposal.md).
     const p = await this.db.query(
-      `SELECT p.id, p.position, p.source_ar, p.machine_en, p.translation_status,
-              e.text_en, e.is_done, e.version, e.updated_at
+      `SELECT p.id, p.position, p.source_ar, p.machine_en, p.translation_status
        FROM paragraph p
-       LEFT JOIN paragraph_edit e ON e.paragraph_id = p.id AND e.reviewer_id = $2
        WHERE p.book_id = $1
        ORDER BY p.position`,
-      [bookId, userId],
+      [bookId],
     )
-    const paragraphs: ParagraphView[] = p.rows.map((row) => ({
-      id: row.id,
-      position: row.position,
-      source_ar: row.source_ar,
-      machine_en: row.machine_en,
-      translation_status: row.translation_status,
-      my_edit: row.version === null ? null : toEdit(row as never),
-    }))
+    const paragraphs: ParagraphView[] = []
+    for (const row of p.rows) {
+      const e = await this.db.query(
+        `SELECT text_en, is_done, version, updated_at FROM paragraph_edit WHERE paragraph_id = $1 AND reviewer_id = $2`,
+        [row.id, userId],
+      )
+      paragraphs.push({
+        id: row.id,
+        position: row.position,
+        source_ar: row.source_ar,
+        machine_en: row.machine_en,
+        translation_status: row.translation_status,
+        my_edit: e.rows[0] ? toEdit(e.rows[0] as never) : null,
+      })
+    }
     return {
       id: book.id,
       title: book.title,

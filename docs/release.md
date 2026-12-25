@@ -1,11 +1,13 @@
 # Deploying and Demoing
 
+Live at **https://arabic-english-translatorapp.vercel.app** (Vercel).
+
 ## Deploy to Vercel and Neon
 
 [`vercel.json`](../vercel.json) puts the frontend and the API container on one domain.
 
 1. Create a PostgreSQL database on Neon and copy its **pooled** connection string.
-2. Import the repository in Vercel. Leave the root directory as it is.
+2. Import the repository in Vercel. **Root Directory must be the repository root,** not `backend`. With `backend`, Vercel ignores `vercel.json` and fails with "No entrypoint found which imports fastify".
 3. Set the environment variables below, then deploy. Tables are created at first start.
 4. Open the site, choose **Open the demo**, and translate the sample.
 
@@ -19,7 +21,9 @@
 
 `NODE_ENV` and `APP_MODE` are set in [`backend/Dockerfile`](../backend/Dockerfile). If you add an API key, also set a spending limit in the Anthropic Console: the daily paragraph limit caps volume, not dollars.
 
-**Not verified yet:** the image and `vercel.json` have not been built on Vercel. What has been tested is the same production build, run directly in hosted mode.
+Only the project's main domain is public by default. Generated addresses ending in the team name ask visitors to log in to Vercel.
+
+**Checked on the live site (2026-12-25):** opening a demo, translating the sample, saving a correction and reading it back after a reload, the two-tab conflict, and refusal without a session. Separate visitors and phone width are covered by the browser tests, which run against the same production build.
 
 ## Three-minute demo
 

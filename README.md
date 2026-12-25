@@ -1,5 +1,9 @@
 # Facing Pages
 
+[![CI](https://github.com/alexmekhail/translation-review-wireframe/actions/workflows/ci.yml/badge.svg)](https://github.com/alexmekhail/translation-review-wireframe/actions/workflows/ci.yml)
+
+**[Try the live demo](https://arabic-english-translatorapp.vercel.app)** (no account needed)
+
 Review Arabic to English translations beside their source. Upload an Arabic text, get an English draft, and correct it paragraph by paragraph, with every change to the draft marked.
 
 ![Review screen: English on the left page, Arabic on the right, corrections marked](docs/images/review.png)
@@ -59,6 +63,10 @@ Built with AI coding agents during the Career Advancement Program (CAP) 2.0. The
 ## Changelog
 
 Every commit adds an entry here, newest first.
+
+### 2026-12-25: Live demo
+- Deployed at https://arabic-english-translatorapp.vercel.app; README links to it and shows the CI status
+- Deployment guide: corrected Root Directory step, and what was checked on the live site
 
 ### 2026-12-25: Complete demo app
 - New interface on the real backend: welcome page, library, facing-page review with autosave, marked changes, keyboard review, downloads. The mock wireframe is gone (last version: `28fe57a`)

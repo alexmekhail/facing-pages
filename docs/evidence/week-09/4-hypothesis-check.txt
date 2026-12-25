@@ -1,0 +1,25 @@
+INSERT 0 1
+INSERT 0 1
+INSERT 0 1500
+ANALYZE
+ANALYZE
+Sort (actual time=0.765..0.832 rows=1500 loops=1)
+  Sort Key: "position"
+  Sort Method: quicksort  Memory: 131kB
+  ->  Seq Scan on paragraph (actual time=0.349..0.546 rows=1500 loops=1)
+        Filter: (book_id = '00000000-0000-4000-8000-000000000001'::uuid)
+        Rows Removed by Filter: 5
+Planning Time: 0.094 ms
+Execution Time: 0.893 ms
+Seq Scan on paragraph_edit (actual time=0.002..0.003 rows=0 loops=1)
+  Filter: ((paragraph_id = $0) AND (reviewer_id = $1))
+  InitPlan 1 (returns $0)
+    ->  Index Scan using paragraph_book_id_position_key on paragraph (never executed)
+          Index Cond: ((book_id = '00000000-0000-4000-8000-000000000001'::uuid) AND ("position" = 700))
+  InitPlan 2 (returns $1)
+    ->  Index Scan using app_user_email_key on app_user (never executed)
+          Index Cond: (email = 'h@example.test'::text)
+Planning Time: 0.088 ms
+Execution Time: 0.011 ms
+DELETE 1
+DELETE 1

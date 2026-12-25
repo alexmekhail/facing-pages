@@ -1,0 +1,2 @@
+status: ready | translated: 5 / 5
+{"error":{"code":"nothing_to_retry","message":"The book is ready; only a failed book can be retried."}}

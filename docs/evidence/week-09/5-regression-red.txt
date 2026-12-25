@@ -1,0 +1,23 @@
+ RUN  v2.1.8 /home/claude/translation-review-wireframe/backend
+ ❯ test/component/queryBudget.test.ts (2 tests | 1 failed) 78ms
+   × Query budget (component, real PostgreSQL) > reading a book issues the same number of statements for 3 and 60 paragraphs 30ms
+     → expected 62 to be 5 // Object.is equality
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL  test/component/queryBudget.test.ts > Query budget (component, real PostgreSQL) > reading a book issues the same number of statements for 3 and 60 paragraphs
+AssertionError: expected 62 to be 5 // Object.is equality
+- Expected
++ Received
+- 5
++ 62
+ ❯ test/component/queryBudget.test.ts:49:61
+     47|     const forSmall = await count(() => store.getBook(small, userId))
+     48|     expect(forSmall).toBeGreaterThan(0) // the counter really sees the…
+     49|     expect(await count(() => store.getBook(large, userId))).toBe(forSm…
+       |                                                             ^
+     50|   })
+     51| 
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+ Test Files  1 failed (1)
+      Tests  1 failed | 1 passed (2)
+   Start at  02:45:35
+   Duration  313ms (transform 53ms, setup 0ms, collect 78ms, tests 78ms, environment 0ms, prepare 34ms)

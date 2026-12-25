@@ -1,5 +1,6 @@
 import { unauthorized } from '../domain/errors.js'
 import type { Caller } from '../domain/types.js'
+import type { DemoService } from '../demo/demoService.js'
 
 export interface Authenticator {
   /** Resolves an Authorization header to the caller, or throws 401. */
@@ -28,5 +29,24 @@ export class DevTokenAuthenticator implements Authenticator {
     const userId = await this.findUserIdByEmail(email)
     if (!userId) throw unauthorized()
     return { userId }
+  }
+}
+
+/** Demo session tokens first, then (outside hosted mode) the dev tokens. */
+export class SessionAuthenticator implements Authenticator {
+  constructor(
+    private readonly demo: DemoService,
+    private readonly dev: Authenticator | null,
+  ) {}
+
+  async authenticate(header: string | undefined): Promise<Caller> {
+    const token = /^Bearer (\S+)$/.exec(header ?? '')?.[1]
+    if (token && this.demo.isDemoToken(token)) {
+      const caller = await this.demo.resolve(token)
+      if (caller) return caller
+    } else if (this.dev) {
+      return this.dev.authenticate(header)
+    }
+    throw unauthorized()
   }
 }

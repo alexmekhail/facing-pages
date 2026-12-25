@@ -5,6 +5,8 @@
 export interface TranslationProvider {
   /** Recorded on the book as translation_engine. */
   readonly name: string
+  /** Paragraphs translated at the same time. Default 1. */
+  readonly concurrency?: number
   translate(sourceAr: string): Promise<string>
 }
 

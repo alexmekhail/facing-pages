@@ -1,49 +1,25 @@
-import { useRoute } from './router'
-import { DevPanel } from './components/DevPanel'
-import { TopBar } from './components/TopBar'
-import { SignIn } from './screens/SignIn'
-import { DocumentList } from './screens/DocumentList'
-import { Upload } from './screens/Upload'
-import { Translating } from './screens/Translating'
+import { useEffect, useState } from 'react'
+import { session } from './api'
+import { go, useRoute } from './router'
+import { Library } from './screens/Library'
 import { Review } from './screens/Review'
-import { LiveBooks } from './live/LiveBooks'
-import { LiveBook } from './live/LiveBook'
+import { Welcome } from './screens/Welcome'
 
 export default function App() {
   const [screen, id] = useRoute()
+  const [ended, setEnded] = useState(false)
 
-  let body
-  switch (screen) {
-    case 'docs':
-      body = <DocumentList />
-      break
-    case 'upload':
-      body = <Upload />
-      break
-    case 'translating':
-      body = <Translating docId={id} />
-      break
-    case 'review':
-      body = <Review docId={id} />
-      break
-    case 'live':
-      // Real backend (Week 8). Everything else in this app is in-memory mock data.
-      body = id ? <LiveBook bookId={id} /> : <LiveBooks />
-      break
-    default:
-      return (
-        <>
-          <SignIn />
-          <DevPanel />
-        </>
-      )
+  useEffect(() => {
+    const onEnd = () => {
+      setEnded(true)
+      go('/')
+    }
+    window.addEventListener('session-ended', onEnd)
+    return () => window.removeEventListener('session-ended', onEnd)
+  }, [])
+
+  if (!session.get() || (screen !== 'library' && screen !== 'book')) {
+    return <Welcome ended={ended} onStarted={() => setEnded(false)} />
   }
-
-  return (
-    <div className="min-h-screen pb-24">
-      <TopBar />
-      {body}
-      <DevPanel />
-    </div>
-  )
+  return screen === 'book' && id ? <Review key={id} bookId={id} /> : <Library />
 }

@@ -1,145 +1,83 @@
-# Arabic → English Translation Review: wireframe
+# Facing Pages
 
-A low-fidelity, clickable wireframe for a web app where bilingual volunteer reviewers upload Arabic documents (religious texts and literature), get a machine translation into English, and review and edit it paragraph by paragraph.
+Review Arabic to English translations beside their source. Upload an Arabic text, get an English draft, and correct it paragraph by paragraph, with every change to the draft marked.
 
-> **Wireframe screens use mock data.** The original screens (`#/docs`, `#/review/...`) have no backend: their data lives in memory and resets on reload. Since Week 8, the **Live backend** screens (`#/live`) call the real API in [`backend/`](backend/README.md). That API stores data in PostgreSQL, but identity and the translation provider are still simulated.
+![Review screen: English on the left page, Arabic on the right, corrections marked](docs/images/review.png)
 
-## Quick start
+## What it does
 
-Requires **Node 18+**.
+- **Private demo, no account.** Each visitor gets their own copy of the sample books for 24 hours.
+- **Facing pages.** Arabic and English side by side; stacked on a phone.
+- **Autosave that doesn't lose work.** Typing during a slow save is kept. If the same paragraph changes in another tab, you choose which version wins.
+- **Fast review.** <kbd>Ctrl</kbd>/<kbd>⌘</kbd> + <kbd>Enter</kbd> marks a paragraph reviewed and moves to the next.
+- **Translation by Claude,** when an API key is set. Failed paragraphs can be retried on their own.
+- **Downloads** as English only, or Arabic and English.
+
+## How it is built
+
+```mermaid
+flowchart LR
+  UI["React + TypeScript"] -->|"/api/v1"| API["Fastify API"]
+  API --> S["Services: books, drafts, reviews, demo"]
+  S --> DB[("PostgreSQL")]
+  S -.->|"if a key is set"| C["Claude API"]
+```
+
+Points worth a look:
+
+- Each reviewer's correction is its own row, with a version number checked on every save, so nothing is silently overwritten: [`reviewStore.ts`](backend/src/storage/reviewStore.ts), [`useParagraph.ts`](src/useParagraph.ts)
+- Access is checked in the same query that reads the data, and someone else's book looks like it doesn't exist
+- Tests run against a real PostgreSQL database, and the browser tests run against the production build
+
+## Run it
+
+Needs Node 20+ and PostgreSQL.
 
 ```bash
-npm install
-npm run dev
+npm ci && npm --prefix backend ci
+export DATABASE_URL=postgres://postgres@localhost:5432/facing_pages   # an empty database; tables are created at startup
+npm run dev:api        # terminal 1
+npm run dev            # terminal 2: http://localhost:5173
 ```
 
-Open http://localhost:5173 and sign in with any email. To go straight to the main screen, open http://localhost:5173/#/review/merchant.
+Set `ANTHROPIC_API_KEY` for the API to translate your own text. To host it, see [Deploying and demoing](docs/release.md).
 
-The backend lives in [`backend/`](backend/README.md) and has its own setup. Agent instructions: [`AGENTS.md`](AGENTS.md).
-
-| Script | What it does |
-|---|---|
-| `npm run dev` | Start the Vite dev server with hot reload |
-| `npm run build` | Type-check with `tsc`, then build to `dist/` |
-| `npm run preview` | Serve the production build locally |
-
-## Tech stack
-
-- **React 18 + TypeScript**, bundled with **Vite 5**
-- **Tailwind CSS 3** for layout. The style is grayscale on purpose: boxes, borders, and the system font
-- **Noto Naskh Arabic** (Google Fonts) for Arabic text
-- A tiny hash router (`src/router.ts`), with no router library
-- React context for in-memory state (`src/store.tsx`)
-
-Vite 5 and Tailwind 3 are pinned so the app runs on Node 18. Newer majors need Node 20+.
-
-## Screens
-
-| Screen | Route | How to reach it |
-|---|---|---|
-| Sign in | `#/` | Start page. Any email works. |
-| Document list | `#/docs` | After sign-in, or click the logo. Shows title, upload date, status, and progress. |
-| Upload | `#/upload` | **Upload** button on the list. Accepts .docx / .pdf / .txt, up to 30 pages. "Use a sample file" skips the file picker. |
-| Translating | `#/translating/:id` | Open a document that is *Uploaded*, *Translating* or *Translation failed*, or upload a file. Paragraphs translate one per second and some fail on purpose, so you can try **Retry failed**. |
-| Review | `#/review/:id` | Open a document that is *In review* or *Done*. Try **The Merchant and His Sons**. |
-
-Document statuses: **Uploaded → Translating → In review → Done**, or **Translation failed** if any paragraph fails.
-
-### Review screen (the main screen)
-
-- **Paragraph pairs:** Arabic (RTL, read-only) sits beside English (LTR, editable in place). Below 768px the pairs stack vertically.
-- **Per pair:**
-  - **Mark done** checkbox, which can be unchecked
-  - **Show diff**, a word-level diff of machine text → current text (green = inserted, red strikethrough = deleted)
-  - **Reset to machine text**, enabled only when the text has been edited; asks before discarding edits
-- **Header**, sticky:
-  - Document title and status
-  - Progress bar (done / total)
-  - **Next unreviewed**, which scrolls to and focuses the next unchecked pair, wrapping around
-  - **Mark document done**, which asks first if some paragraphs aren't done. Editing stays enabled, and **Undo** reopens the document
-  - Autosave indicator: *Saving…* / *Saved* / *Save failed – retrying*
-
-## Mock data
-
-Defined in `src/mockData.ts`. All sentences are invented or public domain. The English drafts are deliberately rough so that editing and diffs have something to show.
-
-| Document | Status | Notes |
-|---|---|---|
-| The Merchant and His Sons | In review | 8 pairs, 3 already done, a few already edited |
-| Friday sermon notes | Done | 3 pairs, all done |
-| Letters from abroad | Translating | Finishes a few seconds after load, with 1 failed paragraph |
-| Night poem (draft) | Translation failed | 2 of 4 paragraphs failed; use **Retry failed** |
-
-## Previewing empty and error states (Dev panel)
-
-Click the dashed yellow **Dev ▴** button in the bottom-right corner on any screen. The panel is a wireframe tool, not part of the product.
-
-| Toggle | Effect |
-|---|---|
-| **Empty document list** | Shows the "No documents yet" state on `#/docs` |
-| **Autosave fails** | Edit any English text or tick a checkbox on the Review screen. The indicator shows *Save failed – retrying* and a sticky banner appears. Turn the toggle off and the next retry (every 3s) succeeds. |
-| **Upload error preview** | Previews each upload error on `#/upload`: wrong file type, scanned PDF, over 30 pages, empty file. With "None", real checks still run: a wrong extension shows the type error and a 0-byte file shows the empty error. |
-| Quick links | Jump to the docs, upload, translating, failed, and review screens |
-
-## Project structure
-
-```
-src/
-├── App.tsx                 # Route → screen switch
-├── main.tsx                # Entry point, wraps App in StoreProvider
-├── router.ts               # Minimal hash router (useRoute, go)
-├── store.tsx               # In-memory state, fake translation worker, fake autosave
-├── mockData.ts             # Sample documents and Arabic/English pairs
-├── diff.ts                 # Word-level LCS diff
-├── types.ts                # Doc, Paragraph, status types
-├── index.css               # Tailwind layers + .btn / .box helpers
-├── components/
-│   ├── DevPanel.tsx        # State-preview toggles
-│   ├── ProgressBar.tsx
-│   ├── SaveIndicator.tsx   # Autosave indicator + save-failed banner
-│   ├── StatusBadge.tsx
-│   └── TopBar.tsx
-├── live/                   # Week 8: screens wired to the real backend
-│   ├── api.ts              # API client + request log
-│   ├── LiveBooks.tsx       # #/live
-│   ├── LiveBook.tsx        # #/live/:id
-│   ├── RequestLog.tsx      # backend banner, request log, error box
-│   └── status.ts
-└── screens/
-    ├── SignIn.tsx
-    ├── DocumentList.tsx
-    ├── Upload.tsx
-    ├── Translating.tsx
-    └── Review.tsx
-```
-
-## Live backend screens (Week 8)
-
-A narrow verification page for the real backend, separate from the mock screens. It shows the backend address, the simulated identity, and a log of every request with its status and request id.
-
-| Route | What it does |
-|---|---|
-| `#/live` | Lists my books from `GET /books`; upload a `.txt` (`POST /books`); delete (owner only) |
-| `#/live/:id` | Arabic and English side by side from `GET /books/:id`; Save a correction, Mark done, Show diff, Rename, Retry failed, Mark book done. Polls while drafts are produced |
-
-Run it with the backend running (see [`backend/README.md`](backend/README.md)), then `npm run dev` and open http://localhost:5173/#/live. Configure with `VITE_API_BASE_URL` (default `http://127.0.0.1:3000/api/v1`) and `VITE_DEV_TOKEN` (default `dev-alex`; a simulated dev token, not a secret).
-
-Browser end-to-end check (needs Postgres, `DATABASE_URL` and seeded users; starts the backend and Vite if they aren't running):
+## Test it
 
 ```bash
-npx playwright install chromium   # once
-npm run e2e                       # screenshots go to docs/evidence/week-08/
+export TEST_DATABASE_URL=postgres://postgres@localhost:5432/facing_pages_test   # wiped by the tests
+npm run verify             # frontend build, type check, backend tests
+E2E_HOSTED=1 npm run e2e   # browser tests on the production build (first: npx playwright install chromium)
 ```
 
-## Out of scope for this wireframe
+## More
 
-- Real authentication. On the mock screens, also persistence and file parsing (the Live backend screens have both, for `.txt`). Scanned-PDF and page-limit errors can only be previewed with the Dev panel
-- A real machine translation service
-- Visual design and branding
+[Deploying and demoing](docs/release.md), [API](backend/README.md), [design decisions](docs/decisions.md), [original architecture proposal](docs/architecture/proposal.md), [a bug fixed: interrupted translations](docs/case-study-interrupted-translations.md), [a slow query caught](docs/incidents/week-09-query-count.md), [how AI agents were used and checked](docs/ai-workflow-sop.md).
+
+Built with AI coding agents during the Career Advancement Program (CAP) 2.0. The sample texts are invented.
 
 ## Changelog
 
 Every commit adds an entry here, newest first.
+
+### 2026-12-25: Complete demo app
+- New interface on the real backend: welcome page, library, facing-page review with autosave, marked changes, keyboard review, downloads. The mock wireframe is gone (last version: `28fe57a`)
+- Private 24-hour demo sessions, daily limits and cleanup (D12)
+- Hosted mode, API Dockerfile and `vercel.json` (D13); optional Claude translation (D14)
+- Fixes: a dropped idle database connection no longer stops the server; instances starting together no longer race on migrations; Fastify 5
+- Removed the interview kit and other course leftovers
+
+### 2026-12-25: Weeks 9–12
+- Week 9: controlled query-count incident on an isolated branch, report, and `queryBudget.test.ts` (94 backend tests total)
+- Week 10: measured comparison of two check commands, `docs/ai-workflow-sop.md`; `AGENTS.md` now requires `npm run verify`
+- Week 12: release/runbook/demo, case study, README overview and diagram
+- Browser tests write screenshots to `test-results/` unless `SAVE_EVIDENCE=1`
+
+### 2026-12-25: Resume interrupted translations; CI
+- Fix: a book whose translation was cut off by a restart stayed in `translating` forever and could not be retried. The backend now resumes it at startup (D11); 3 component tests
+- `npm run verify` at the root: frontend build + backend type check + all backend tests
+- `.github/workflows/ci.yml`: runs `verify` and the browser tests on pull requests and `main`
+- Stop tracking `test-results/`
 
 ### 2026-11-05: Remove hardcoded database password
 - `docker-compose.yml` reads `POSTGRES_PASSWORD` from the environment or a git-ignored `.env` instead of a literal (flagged by GitGuardian; it was only a local default, but no password belongs in the repo)

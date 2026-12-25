@@ -27,11 +27,26 @@ export class BookService {
     private readonly background: BackgroundTasks,
     private readonly drafts: DraftService,
     private readonly limits: ReaderLimits,
+    private readonly options: {
+      /** Finish drafts before answering, for hosts that pause the process after a response (D13). */
+      awaitDrafts?: boolean
+      beforeCreate?: (caller: Caller, paragraphs: number) => Promise<void>
+    } = {},
   ) {}
+
+  private async startDrafts(id: string): Promise<void> {
+    const run = async () => {
+      await this.drafts.translateBook(id)
+    }
+    this.background.run(run)
+    if (this.options.awaitDrafts) await this.background.drain()
+  }
 
   async createFromUpload(caller: Caller, input: UploadInput): Promise<CreatedBook> {
     const title = normalizeTitle(input.title ?? stripExtension(input.fileName))
     const { fileType, paragraphs } = readSource(input.fileName, input.data, this.limits)
+
+    await this.options.beforeCreate?.(caller, paragraphs.length)
 
     const id = randomUUID()
     const fileKey = `uploads/${id}/original.${fileType}`
@@ -43,9 +58,7 @@ export class BookService {
       await this.blobs.delete(fileKey).catch(() => undefined) // no orphaned original
       throw err
     }
-    this.background.run(async () => {
-      await this.drafts.translateBook(id)
-    })
+    await this.startDrafts(id)
     return created
   }
 
@@ -67,10 +80,19 @@ export class BookService {
       throw conflict('nothing_to_retry', `The book is ${access.pipelineStatus}; only a failed book can be retried.`)
     }
     const retried = await this.store.resetFailed(id)
-    this.background.run(async () => {
-      await this.drafts.translateBook(id)
-    })
+    await this.startDrafts(id)
     return { retried_count: retried }
+  }
+
+  /** Called once at startup, before listening. Returns how many books were resumed (docs/decisions.md D11). */
+  async resumeInterrupted(staleSeconds = 0): Promise<number> {
+    const ids = await this.store.releaseInterrupted(staleSeconds)
+    for (const id of ids) {
+      this.background.run(async () => {
+        await this.drafts.translateBook(id)
+      })
+    }
+    return ids.length
   }
 
   async setCompleted(caller: Caller, bookId: unknown, body: unknown): Promise<{ completed_at: string | null }> {

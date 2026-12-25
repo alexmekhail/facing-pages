@@ -1,0 +1,6 @@
+ RUN  v2.1.8 /home/claude/translation-review-wireframe/backend
+ ✓ test/component/queryBudget.test.ts (2 tests) 74ms
+ Test Files  1 passed (1)
+      Tests  2 passed (2)
+   Start at  02:45:36
+   Duration  289ms (transform 58ms, setup 0ms, collect 71ms, tests 74ms, environment 0ms, prepare 45ms)

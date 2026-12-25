@@ -1,6 +1,7 @@
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest'
 import { randomUUID } from 'node:crypto'
 import type { Db } from '../../src/storage/db.js'
+import { migrate } from '../../src/storage/migrate.js'
 import { PgReviewStore } from '../../src/storage/reviewStore.js'
 import { freshSchema, seedUsers, truncateAll } from '../helpers.js'
 
@@ -32,6 +33,13 @@ describe('PgReviewStore (component, real PostgreSQL)', () => {
       { position: 3, source_ar: 'ج' },
     ])
     expect((await db.query('SELECT role FROM book_assignment WHERE book_id = $1', [b.id])).rows).toEqual([{ role: 'reviewer' }])
+  })
+
+  it('applies migrations once when several instances start together', async () => {
+    await db.query('DROP SCHEMA public CASCADE; CREATE SCHEMA public;')
+    const ran = await Promise.all([migrate(db), migrate(db), migrate(db)])
+    expect(ran.flat()).toEqual(['001_init.sql', '002_demo.sql'])
+    await seedUsers(db)
   })
 
   it('rolls back the whole book when part of the create fails (no half-created book)', async () => {

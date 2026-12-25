@@ -9,15 +9,15 @@ TypeScript + Fastify API over PostgreSQL for the reviewer MVP. Implements routes
 | HTTP routes (`src/http/app.ts`) | **Real** | Fastify; tested in-process (`inject`) and over a real socket (`scripts/smoke.sh`) |
 | Services (`src/services`) | **Real** | Book, draft, review |
 | Storage (`src/storage`) | **Real** | PostgreSQL 16 via `pg`; tested against a real server |
-| Original-file storage (`src/blob`) | **Simulated** | Local disk (`FsBlobStore`), memory in tests. Object storage not implemented ([D3](../docs/decisions.md#d3-originals-on-local-disk)) |
-| Translation provider (`src/providers`) | **Simulated** | `FakeTranslationProvider`; no real engine ([D4](../docs/decisions.md#d4-fake-translation-provider)) |
-| Identity (`src/auth`) | **Simulated** | Dev tokens `dev-alex`, `dev-sam`; not secure ([D1](../docs/decisions.md#d1-simulated-identity)) |
+| Original-file storage (`src/blob`) | **Real** | PostgreSQL when hosted ([D13](../docs/decisions.md#d13-hosted-mode)), local disk in development |
+| Translation provider (`src/providers`) | **Real with a key, tested against a stub** | Claude ([D14](../docs/decisions.md#d14-claude-as-the-translation-engine)); prepared sample drafts without a key |
+| Identity (`src/auth`, `src/demo`) | **Real, temporary** | Private 24-hour sessions ([D12](../docs/decisions.md#d12-private-demo-sessions)). Dev tokens `dev-alex`, `dev-sam` work only outside hosted mode |
 | Input parsing (`src/ingest`) | **Partial** | UTF-8 `.txt` only; `.docx`/`.pdf` → 415 ([D2](../docs/decisions.md#d2-only-utf-8-txt-is-parsed)) |
-| Restart recovery for translation runs | **Unimplemented** | [D6](../docs/decisions.md#d6-in-process-translation-runs) |
+| Restart recovery for translation runs | **Real** | Resumed at startup ([D11](../docs/decisions.md#d11-interrupted-runs-resume-at-startup)) |
 
 ## Prerequisites
 
-- Node 18.18+ (tested on Node 22)
+- Node 20+ (tested on Node 22)
 - PostgreSQL 13+ (tested on 16). Either a local install, or `docker compose up -d db` from the repo root after setting `POSTGRES_PASSWORD` (in your shell or a git-ignored root `.env`) (the compose file was written but **not run** in the environment where this was built: no Docker daemon there).
 
 ## Setup and run
@@ -56,14 +56,16 @@ A paragraph containing `[fail-once]` fails its first (fake) translation, so you 
 | `FAKE_FAIL_ONCE_MARKER` | `[fail-once]` | Fake-provider failure trigger |
 | `LOG_LEVEL` | `info` | Request logs include a `reqId`, also returned as `x-request-id` |
 
-`NODE_ENV=production` is refused at startup because identity is simulated.
+`NODE_ENV=production` needs `APP_MODE=demo`, which turns off dev tokens, lowers the limits and stores originals in PostgreSQL. Demo and translation variables are listed in [Deploying and demoing](../docs/release.md).
 
 ## API contract (as implemented)
 
-All under `/api/v1`. All except `/health` need `Authorization: Bearer <dev token>`. Errors are `{ "error": { "code", "message", ... } }`.
+All under `/api/v1`. All except `/health` and `/demo` need `Authorization: Bearer <token>`. Errors are `{ "error": { "code", "message", ... } }`.
 
 | Route | Method + path | Success | Failure cases |
 | --- | --- | --- | --- |
+| Demo info | `GET /demo` | 200 `{real_engine, max_paragraphs}`, no token needed | |
+| Demo session | `POST /demo/sessions` | 201 `{token, expires_at}`, no token needed | 429 `demo_busy` |
 | Health | `GET /health` | 200 `{status:"ok"}` | Startup check only; proves nothing about the workflow |
 | R1 create | `POST /books` (multipart: `file`, optional `title`) | 201 `{id,title,pipeline_status,page_count,paragraph_count,created_at}`; translation starts in the background | 400 no file; 413 `file_too_large`; 415 `unsupported_type` / `format_not_implemented` / non-multipart; 422 `empty` / `no_arabic_text` / `invalid_encoding` / `over_limit` |
 | R3 list | `GET /books` | 200 `{books:[{id,title,created_at,pipeline_status,completed_at,is_owner,paragraph_count,translated_count,done_count}]}`, newest first | Only books assigned to the caller |
@@ -94,7 +96,11 @@ npm run test:coverage
 | `test/component/services` | Real PostgreSQL, memory blobs, fake provider | Save/re-read, conflicts, 404 rules, retry keeps edits, no orphaned blobs | Real object storage or engine |
 | `test/component/http` | Fastify inject + real PostgreSQL | Status codes, bodies, multipart parsing, auth | Network, CORS in a browser |
 | `test/component/crudJourney` | Fastify inject + real PostgreSQL | Create → read → update → read → delete with row and blob checks; 403/404 access; delete during translation | Network, browser |
+| `test/component/recovery` | Fastify inject + real PostgreSQL, fake provider | Interrupted books finish at startup; corrections kept; ready/failed books untouched | A real mid-write crash; several instances |
+| `test/component/queryBudget` | Real PostgreSQL, counted statements | Reads don't issue more SQL as data grows | Absolute speed |
 | `scripts/smoke.sh` | Running server over a socket | The same CRUD journey end to end over real HTTP, including the file on disk | Browser behavior |
-| `../e2e/live.spec.ts` (Playwright) | Real browser + Vite + running backend + PostgreSQL | The frontend page drives the real API: upload, aligned paragraphs, save, reload, conflict, done, rename, delete; unreachable backend; rejected upload | Cloud hosting, real identity, real engine |
+| `test/component/demo` | Hosted mode, real PostgreSQL | Visitors can't reach each other's books; expiry and cleanup; limits under parallel requests; no dev tokens | The hosting platform |
+| `test/unit/claudeProvider` | Local stub of the API | Request shape, incomplete replies, busy and slow engine | The real API; translation quality |
+| `../e2e/app.spec.ts` (Playwright) | Browser, production build, PostgreSQL | The whole app: upload to download, autosave under slow saves, two tabs, separate visitors, failures, phone width | The hosting platform |
 
 Fixtures are synthetic: invented Arabic sentences from the wireframe's mock data with deliberately rough English. They are not reviewed by a qualified translator, so they say nothing about translation quality.

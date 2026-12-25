@@ -1,6 +1,6 @@
 # Incident: opening a book ran one query per paragraph
 
-*Controlled exercise. The defect was injected on purpose, on the branch [`exercise/week-09-query-count`](https://github.com/alexmekhail/translation-review-wireframe/tree/exercise/week-09-query-count), against a local disposable database. No users or real data were involved, and the defect was never on `main`.*
+*Controlled exercise. The defect was injected on purpose, on the branch [`exercise/week-09-query-count`](https://github.com/alexmekhail/facing-pages/tree/exercise/week-09-query-count), against a local disposable database. No users or real data were involved, and the defect was never on `main`.*
 
 | | |
 | --- | --- |

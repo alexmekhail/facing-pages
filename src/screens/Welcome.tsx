@@ -29,7 +29,7 @@ export function Welcome({ ended, onStarted }: { ended: boolean; onStarted: () =>
     <div className="mx-auto flex min-h-screen max-w-6xl flex-col px-5 py-6 md:px-8">
       <header className="flex items-center justify-between">
         <Logo />
-        <a className="textlink" href="https://github.com/alexmekhail/translation-review-wireframe">
+        <a className="textlink" href="https://github.com/alexmekhail/facing-pages">
           Source code
         </a>
       </header>

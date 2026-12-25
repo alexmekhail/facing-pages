@@ -1,6 +1,6 @@
 # Facing Pages
 
-[![CI](https://github.com/alexmekhail/translation-review-wireframe/actions/workflows/ci.yml/badge.svg)](https://github.com/alexmekhail/translation-review-wireframe/actions/workflows/ci.yml)
+[![CI](https://github.com/alexmekhail/facing-pages/actions/workflows/ci.yml/badge.svg)](https://github.com/alexmekhail/facing-pages/actions/workflows/ci.yml)
 
 **[Try the live demo](https://arabic-english-translatorapp.vercel.app)** (no account needed)
 
@@ -63,6 +63,9 @@ Built with AI coding agents during the Career Advancement Program (CAP) 2.0. The
 ## Changelog
 
 Every commit adds an entry here, newest first.
+
+### 2026-12-25: Rename the repository to facing-pages
+- Links in the app and docs point to the new address; the old one redirects
 
 ### 2026-12-25: Fix a flaky browser test
 - The ended-session test reloaded the page while the message could already be showing, so it sometimes failed in CI; it now loads the page once

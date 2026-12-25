@@ -24,8 +24,18 @@ TEST_DATABASE_URL=postgres://postgres@localhost:5432/translation_review_test npm
 
 `TEST_DATABASE_URL` must point at a disposable database: tests drop and recreate its schema.
 
+Before every commit, from the repo root:
+
+```bash
+npm run verify       # frontend build + backend type-check + all backend tests (needs TEST_DATABASE_URL)
+npm run e2e          # also required if you touched src/live/, e2e/ or an API route (needs DATABASE_URL, seeded)
+```
+
+`npm test` alone is not enough: it missed 5 of 8 seeded defects that these two commands catch ([Week 10](docs/ai-workflow-sop.md)).
+
 ## Rules
 
+- Don't query inside a loop on a read path. `queryBudget.test.ts` must pass ([Week 9](docs/incidents/week-09-query-count.md)).
 - Keep boundaries: HTTP (`backend/src/http`) → services (`backend/src/services`) → ports (`storage`, `blob`, `providers`). No SQL or business rules in routes; no HTTP types in services.
 - Every query that reads or writes a book's content joins `book_assignment` for the caller. Unassigned → 404 (never reveal that the book exists). Assigned but not the owner, on an owner-only action (rename, delete) → 403 (D10).
 - Reading paragraphs always uses `ORDER BY position`.

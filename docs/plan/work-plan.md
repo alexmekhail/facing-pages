@@ -32,5 +32,12 @@ Derived from the Week 5 PRD, the wireframe (`src/`), and the Week 6 proposal ([`
 | W8-5 | Browser end-to-end check (Playwright) | W8-4 | Script passes; screenshots saved | Done |
 | W8-6 | Azure dev environment connection | access | Request reaches the deployed backend | **Blocked**: no Azure access |
 | W8-7 | Telemetry | W8-6 | Request correlated in Application Insights | **Not done**: local request-id logs only |
+| **W9–12** | **Operate and package** | W8 | | |
+| W9 | Controlled incident and regression test | W8 | Test fails on the defect, passes after the fix | Done |
+| W10 | Workflow comparison and SOP | W9 | Two runs recorded; `AGENTS.md` updated | Done |
+| W11 | Peer mock interviews | W10 | Notes from two real rounds | **Not done**: kit prepared, needs a peer |
+| W12-1 | Resume interrupted translations (D11) | W7-5 | `recovery.test.ts` | Done |
+| W12-2 | CI on pull requests | W8-5 | Workflow run passes | See the pull request |
+| W12-3 | Release, demo script, case study | all | Fresh clone runs from the README | Done; not deployed, no recording |
 
 Parallel agents and worktrees were not used: the work was sequential, with one integration point per branch (`week-07`, then `week-08` stacked on it).

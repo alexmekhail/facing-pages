@@ -1,0 +1,51 @@
+diff --git a/backend/src/http/app.ts b/backend/src/http/app.ts
+index 819761a..5b10d32 100644
+--- a/backend/src/http/app.ts
++++ b/backend/src/http/app.ts
+@@ -86,6 +86,11 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
+     return reply.status(201).send(created)
+   })
+ 
++  // Search books by title
++  app.get<{ Querystring: { title?: string } }>('/api/v1/books/search', async (req) => ({
++    books: await deps.books.searchBooks(await caller(req), req.query.title ?? ''),
++  }))
++
+   // R4: one book with ordered paragraphs and the caller's edits
+   app.get<{ Params: Params }>('/api/v1/books/:bookId', async (req) =>
+     deps.books.getBook(await caller(req), req.params.bookId),
+diff --git a/backend/src/services/bookService.ts b/backend/src/services/bookService.ts
+index a24ed7d..65756ca 100644
+--- a/backend/src/services/bookService.ts
++++ b/backend/src/services/bookService.ts
+@@ -53,6 +53,10 @@ export class BookService {
+     return this.store.listBooks(caller.userId)
+   }
+ 
++  async searchBooks(caller: Caller, title: string): Promise<{ id: string; title: string }[]> {
++    return this.store.searchBooks(caller.userId, title)
++  }
++
+   async getBook(caller: Caller, bookId: unknown): Promise<BookDetail> {
+     const book = await this.store.getBook(requireId(bookId, 'bookId'), caller.userId)
+     if (!book) throw notFound()
+diff --git a/backend/src/storage/reviewStore.ts b/backend/src/storage/reviewStore.ts
+index 85abf05..b02cf10 100644
+--- a/backend/src/storage/reviewStore.ts
++++ b/backend/src/storage/reviewStore.ts
+@@ -166,6 +166,15 @@ export class PgReviewStore implements DraftStore {
+     }
+   }
+ 
++  async searchBooks(userId: string, title: string): Promise<{ id: string; title: string }[]> {
++    const r = await this.db.query<{ id: string; title: string }>(
++      `SELECT b.id, b.title FROM book b JOIN book_assignment a ON a.book_id = b.id
++       WHERE a.user_id = $1 AND b.title ILIKE '%${title}%' ORDER BY b.title, b.id`,
++      [userId],
++    )
++    return r.rows
++  }
++
+   async getAccess(bookId: string, userId: string): Promise<BookAccess | null> {
+     const r = await this.db.query(
+       `SELECT (b.owner_id = $2) AS is_owner, b.pipeline_status, b.source_file_key

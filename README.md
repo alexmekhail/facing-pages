@@ -1,10 +1,32 @@
-# Arabic → English Translation Review: wireframe
+# Arabic → English Translation Review
 
-A low-fidelity, clickable wireframe for a web app where bilingual volunteer reviewers upload Arabic documents (religious texts and literature), get a machine translation into English, and review and edit it paragraph by paragraph.
+A web app where bilingual volunteer reviewers upload Arabic documents (religious texts and literature), get a draft English translation, and correct it paragraph by paragraph. React and TypeScript in front, Fastify and PostgreSQL behind. Built with AI coding agents during the Career Advancement Program (CAP) 2.0.
+
+**Status:** works locally and is not deployed. Sign-in and the translation engine are simulated.
+
+![Review screen: Arabic beside the corrected English, with a diff](docs/evidence/week-08/02-correction-saved-with-diff.png)
+
+```mermaid
+flowchart LR
+  UI["React app (#/live)"] -->|REST + JSON| API["Fastify routes"]
+  API --> SVC["Services: books, drafts, reviews"]
+  SVC --> DB[("PostgreSQL")]
+  SVC -.-> TR["Translation provider (simulated)"]
+  SVC -.-> FS["File storage (local disk)"]
+  API -.-> ID["Identity (dev tokens, simulated)"]
+```
+
+| Read this | For |
+| --- | --- |
+| [Release and runbook](docs/release.md) | Setup, demo script, limits, course status |
+| [Case study](docs/case-study-interrupted-translations.md) | A bug found and fixed, with before/after evidence |
+| [Architecture](docs/architecture/proposal.md), [decisions](docs/decisions.md) | Why it is built this way |
+| [API contract](backend/README.md#api-contract-as-implemented) | Routes, responses, errors |
+| [Incident report](docs/incidents/week-09-query-count.md), [workflow SOP](docs/ai-workflow-sop.md) | How agent work is checked |
 
 > **Wireframe screens use mock data.** The original screens (`#/docs`, `#/review/...`) have no backend: their data lives in memory and resets on reload. Since Week 8, the **Live backend** screens (`#/live`) call the real API in [`backend/`](backend/README.md). That API stores data in PostgreSQL, but identity and the translation provider are still simulated.
 
-## Quick start
+## Quick start (wireframe only)
 
 Requires **Node 18+**.
 
@@ -140,6 +162,13 @@ npm run e2e                       # screenshots: test-results/ (SAVE_EVIDENCE=1 
 ## Changelog
 
 Every commit adds an entry here, newest first.
+
+### 2026-12-25: Weeks 9–12
+- Week 9: controlled query-count incident on an isolated branch, report, and `queryBudget.test.ts` (94 backend tests total)
+- Week 10: measured comparison of two check commands, `docs/ai-workflow-sop.md`; `AGENTS.md` now requires `npm run verify`
+- Week 11: mock interview kit with two practice defects. The interviews themselves are not done
+- Week 12: release/runbook/demo, case study, README overview and diagram
+- Browser tests write screenshots to `test-results/` unless `SAVE_EVIDENCE=1`
 
 ### 2026-12-25: Resume interrupted translations; CI
 - Fix: a book whose translation was cut off by a restart stayed in `translating` forever and could not be retried. The backend now resumes it at startup (D11); 3 component tests

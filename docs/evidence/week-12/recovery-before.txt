@@ -1,0 +1,2 @@
+status: translating | translated: 3 / 5
+{"error":{"code":"nothing_to_retry","message":"The book is translating; only a failed book can be retried."}}

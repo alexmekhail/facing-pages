@@ -13,7 +13,7 @@ TypeScript + Fastify API over PostgreSQL for the reviewer MVP. Implements routes
 | Translation provider (`src/providers`) | **Simulated** | `FakeTranslationProvider`; no real engine ([D4](../docs/decisions.md#d4-fake-translation-provider)) |
 | Identity (`src/auth`) | **Simulated** | Dev tokens `dev-alex`, `dev-sam`; not secure ([D1](../docs/decisions.md#d1-simulated-identity)) |
 | Input parsing (`src/ingest`) | **Partial** | UTF-8 `.txt` only; `.docx`/`.pdf` → 415 ([D2](../docs/decisions.md#d2-only-utf-8-txt-is-parsed)) |
-| Restart recovery for translation runs | **Unimplemented** | [D6](../docs/decisions.md#d6-in-process-translation-runs) |
+| Restart recovery for translation runs | **Real, single process** | Resumed at startup ([D11](../docs/decisions.md#d11-interrupted-runs-resume-at-startup)); not safe with several instances |
 
 ## Prerequisites
 
@@ -94,6 +94,8 @@ npm run test:coverage
 | `test/component/services` | Real PostgreSQL, memory blobs, fake provider | Save/re-read, conflicts, 404 rules, retry keeps edits, no orphaned blobs | Real object storage or engine |
 | `test/component/http` | Fastify inject + real PostgreSQL | Status codes, bodies, multipart parsing, auth | Network, CORS in a browser |
 | `test/component/crudJourney` | Fastify inject + real PostgreSQL | Create → read → update → read → delete with row and blob checks; 403/404 access; delete during translation | Network, browser |
+| `test/component/recovery` | Fastify inject + real PostgreSQL, fake provider | Interrupted books finish at startup; corrections kept; ready/failed books untouched | A real mid-write crash; several instances |
+| `test/component/queryBudget` | Real PostgreSQL, counted statements | Reads don't issue more SQL as data grows | Absolute speed |
 | `scripts/smoke.sh` | Running server over a socket | The same CRUD journey end to end over real HTTP, including the file on disk | Browser behavior |
 | `../e2e/live.spec.ts` (Playwright) | Real browser + Vite + running backend + PostgreSQL | The frontend page drives the real API: upload, aligned paragraphs, save, reload, conflict, done, rename, delete; unreachable backend; rejected upload | Cloud hosting, real identity, real engine |
 

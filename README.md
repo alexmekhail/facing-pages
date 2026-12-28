@@ -64,6 +64,9 @@ Built with AI coding agents during the Career Advancement Program (CAP) 2.0. The
 
 Every commit adds an entry here, newest first.
 
+### 2026-12-28: Keep private sample PDFs out of the repository
+- `private-samples/` is git-ignored
+
 ### 2026-12-25: Tidy the file structure
 - Work plan, prompt logs and evidence moved to `docs/course/`, with a short index; links updated
 - Sample sentences moved to `backend/src/demo/`; removed an unused screenshot and corrected an outdated comment about the translation engine

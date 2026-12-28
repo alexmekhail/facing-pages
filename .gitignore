@@ -10,3 +10,5 @@ backend/.env
 .env
 test-results
 playwright-report
+# Real texts used for checking by hand. Never commit them.
+private-samples/

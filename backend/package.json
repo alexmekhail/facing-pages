@@ -18,6 +18,7 @@
     "test:unit": "vitest run test/unit",
     "test:component": "vitest run test/component",
     "test:coverage": "vitest run --coverage",
+    "compare-pdf": "tsx scripts/compare-pdf.ts",
     "start:hosted": "node dist/server.js"
   },
   "dependencies": {

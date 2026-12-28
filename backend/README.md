@@ -112,4 +112,6 @@ npm run test:coverage
 | `../e2e/pdf.spec.ts` (Playwright) | Browser, PostgreSQL, stub Claude | PDF to checked text to translated book; retry of one page; each error; joining across pages | Real scans; the real API |
 | `../e2e/app.spec.ts` (Playwright) | Browser, production build, PostgreSQL | The whole app: upload to download, autosave under slow saves, two tabs, separate visitors, failures, phone width | The hosting platform |
 
+To judge accuracy on real pages, `npm run compare-pdf -- ../private-samples/book.pdf 1-3` calls the **real, paid API** (needs `ANTHROPIC_API_KEY`; up to 5 pages) and writes `private-samples/comparison/index.html`, which shows each page beside its Arabic and the cost.
+
 Fixtures are synthetic: invented Arabic sentences from the wireframe's mock data with deliberately rough English. They are not reviewed by a qualified translator, so they say nothing about translation quality.

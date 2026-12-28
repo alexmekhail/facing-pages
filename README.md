@@ -67,6 +67,9 @@ Built with AI coding agents during the Career Advancement Program (CAP) 2.0. The
 
 Every commit adds an entry here, newest first.
 
+### 2026-12-28: Check PDF reading against real pages
+- `npm --prefix backend run compare-pdf` reads up to 5 pages with the real, paid API and puts the Arabic beside each page, with the actual cost. Results stay in the git-ignored `private-samples/`
+
 ### 2026-12-28: Read PDFs, scans included
 - Choose a PDF and up to 10 pages; Claude copies the Arabic into the text box to be checked before translating (D15, D2 updated). Pages are cut out in the browser, sent four at a time, and not stored
 - Failed or cut-off pages are named and can be read again alone; paragraphs are joined across page breaks; text already in the box is replaced only on request

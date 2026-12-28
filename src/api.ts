@@ -39,6 +39,20 @@ export interface Book {
 export interface DemoInfo {
   real_engine: boolean
   max_paragraphs: number
+  max_upload_bytes: number
+  /** null: this server can't read PDFs. */
+  pdf: PdfInfo | null
+}
+export interface PdfInfo {
+  max_pages: number
+  max_page_bytes: number
+}
+/** One PDF page as text. Empty lists: the page has no Arabic. */
+export interface PageText {
+  paragraphs: string[]
+  footnotes: string[]
+  starts_mid_paragraph: boolean
+  ends_mid_paragraph: boolean
 }
 
 export class ApiError extends Error {
@@ -78,7 +92,7 @@ async function request<T>(method: string, path: string, body?: unknown, options:
   const token = session.get()
   if (token) headers.authorization = `Bearer ${token}`
   let payload: BodyInit | undefined
-  if (body instanceof FormData) payload = body
+  if (body instanceof FormData || body instanceof Blob) payload = body // the browser sets the content type
   else if (body !== undefined) {
     headers['content-type'] = 'application/json'
     payload = JSON.stringify(body)
@@ -117,6 +131,7 @@ export const api = {
     form.append('file', file)
     return request<{ id: string }>('POST', '/books', form)
   },
+  readPage: (page: Blob) => request<PageText>('POST', '/pdf-pages', page),
   saveEdit: (bookId: string, paragraphId: string, body: { base_version: number; text_en?: string; is_done?: boolean }) =>
     request<Edit>('PATCH', `/books/${bookId}/paragraphs/${paragraphId}/edits/me`, body, { keepalive: true }),
   retry: (bookId: string) => request<{ retried_count: number }>('POST', `/books/${bookId}/translations/retry`),

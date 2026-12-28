@@ -94,7 +94,7 @@ describe('Demo sessions and hosted mode (component)', () => {
 
   it('limits sessions per day, books per visitor and paragraphs per day, even for parallel requests', async () => {
     await c.app.close()
-    await start({ demo: { sessionHours: 1, sessionsPerDay: 3, paragraphsPerDay: 7, booksPerSession: 4 } })
+    await start({ demo: { sessionHours: 1, sessionsPerDay: 3, paragraphsPerDay: 7, booksPerSession: 4, pdfPagesPerDay: 100 } })
     const results = await Promise.all(Array.from({ length: 6 }, session))
     expect(results.filter((r) => r.status === 201)).toHaveLength(3)
     expect(results.find((r) => r.status !== 201)).toMatchObject({ status: 429, body: { error: { code: 'demo_busy' } } })

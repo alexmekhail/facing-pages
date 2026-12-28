@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useState } from 'react'
 import { api, type ApiError, type BookSummary, type DemoInfo } from '../api'
+import { PdfPages } from '../components/PdfPages'
 import { ErrorNotice, Logo, Progress } from '../components/ui'
+import { countParagraphs } from '../pages'
 import { go } from '../router'
 
 const statusOf = (b: BookSummary) =>
@@ -90,6 +92,7 @@ function AddBook({ info }: { info: DemoInfo }) {
   const [title, setTitle] = useState('')
   const [text, setText] = useState('')
   const [busy, setBusy] = useState(false)
+  const [reading, setReading] = useState(false)
   const [error, setError] = useState<ApiError | null>(null)
 
   const create = async (makeFile: () => File | Promise<File>, bookTitle?: string) => {
@@ -103,50 +106,77 @@ function AddBook({ info }: { info: DemoInfo }) {
       setBusy(false)
     }
   }
+  const paragraphs = countParagraphs(text)
+  const tooMany = paragraphs > info.max_paragraphs
+  const tooLong = new TextEncoder().encode(text).length > info.max_upload_bytes
   const sample = async () => new File([await (await fetch('/samples/the-old-well.txt')).blob()], 'the-old-well.txt', { type: 'text/plain' })
 
   return (
     <section className="self-start border border-rule bg-white p-6">
       <h2 className="text-xl font-semibold">Add a book</h2>
       {info.real_engine ? (
-        <form
-          className="mt-4 space-y-4"
-          onSubmit={(e) => {
-            e.preventDefault()
-            void create(() => new File([text], 'pasted.txt', { type: 'text/plain' }), title.trim() || 'Untitled')
-          }}
-        >
-          <label className="block text-sm font-medium">
-            Title
-            <input className="field mt-1 font-normal" value={title} maxLength={200} onChange={(e) => setTitle(e.target.value)} />
-          </label>
-          <label className="block text-sm font-medium">
-            Arabic text
-            <textarea dir="auto" rows={5} required className="field arabic mt-1 text-xl font-normal" value={text} onChange={(e) => setText(e.target.value)} />
-          </label>
-          <p className="text-sm text-muted">
-            Leave a blank line between paragraphs, up to {info.max_paragraphs}. Text is sent to Anthropic’s Claude for translation, so don’t paste anything private.
-          </p>
-          <div className="flex flex-wrap gap-2">
-            <button className="btn btn-primary" disabled={busy || !text.trim()}>
-              {busy ? 'Translating…' : 'Translate'}
-            </button>
-            <label className="btn cursor-pointer focus-within:outline focus-within:outline-2 focus-within:outline-lapis">
-              Choose a .txt file
-              <input
-                type="file"
-                accept=".txt"
-                className="sr-only"
-                disabled={busy}
-                onChange={(e) => {
-                  const file = e.target.files?.[0]
-                  e.target.value = ''
-                  if (file) void create(() => file, title.trim() || undefined)
-                }}
-              />
+        <>
+          {/* Outside the form: Enter in a page number must not start a translation. */}
+          {info.pdf && (
+            <PdfPages
+              limits={info.pdf}
+              hasText={text.trim() !== ''}
+              disabled={busy}
+              onBusy={setReading}
+              onText={(added, how, fileName) => {
+                setText((old) => (how === 'append' ? `${old.trimEnd()}\n\n${added}` : added))
+                setTitle((old) => old || fileName.replace(/\.pdf$/i, '').slice(0, 200))
+              }}
+            />
+          )}
+          <form
+            className="mt-4 space-y-4"
+            onSubmit={(e) => {
+              e.preventDefault()
+              void create(() => new File([text], 'pasted.txt', { type: 'text/plain' }), title.trim() || 'Untitled')
+            }}
+          >
+            <label className="block text-sm font-medium">
+              Title
+              <input className="field mt-1 font-normal" value={title} maxLength={200} onChange={(e) => setTitle(e.target.value)} />
             </label>
-          </div>
-        </form>
+            <label className="block text-sm font-medium">
+              Arabic text
+              <textarea dir="auto" rows={5} required className="field arabic mt-1 text-xl font-normal" value={text} onChange={(e) => setText(e.target.value)} />
+            </label>
+            <p className={`text-sm tabular-nums ${tooMany || tooLong ? 'text-rubric' : 'text-muted'}`} data-testid="paragraph-count">
+              {paragraphs} of {info.max_paragraphs} paragraphs
+            </p>
+            {(tooMany || tooLong) && (
+              <p role="alert" className="border-l-4 border-rubric bg-white px-4 py-3 text-sm">
+                {tooMany ? `One book holds up to ${info.max_paragraphs} paragraphs.` : 'This text is too long for one book.'} Cut the end of the text and keep it somewhere, translate the
+                first part, then add the rest as a second book.
+              </p>
+            )}
+            <p className="text-sm text-muted">
+              Leave a blank line between paragraphs, up to {info.max_paragraphs}. Text is sent to Anthropic’s Claude for translation, so don’t paste anything private.
+            </p>
+            <div className="flex flex-wrap gap-2">
+              <button className="btn btn-primary" disabled={busy || reading || !text.trim() || tooMany || tooLong}>
+                {busy ? 'Translating…' : 'Translate'}
+              </button>
+              <label className="btn cursor-pointer focus-within:outline focus-within:outline-2 focus-within:outline-lapis">
+                Choose a .txt file
+                <input
+                  type="file"
+                  accept=".txt"
+                  className="sr-only"
+                  disabled={busy || reading}
+                  onChange={(e) => {
+                    const file = e.target.files?.[0]
+                    e.target.value = ''
+                    if (file) void create(() => file, title.trim() || undefined)
+                  }}
+                />
+              </label>
+            </div>
+          </form>
+        </>
       ) : (
         <p className="mt-3 text-sm text-muted">This demo has no translation engine connected, so it can only translate its own sample text.</p>
       )}
@@ -155,7 +185,7 @@ function AddBook({ info }: { info: DemoInfo }) {
         <p dir="rtl" lang="ar" className="arabic mb-3 text-xl">
           في قرية صغيرة كانت هناك بئر قديمة.
         </p>
-        <button className={`btn ${info.real_engine ? '' : 'btn-primary'}`} disabled={busy} onClick={() => void create(sample, 'The Old Well')}>
+        <button className={`btn ${info.real_engine ? '' : 'btn-primary'}`} disabled={busy || reading} onClick={() => void create(sample, 'The Old Well')}>
           {busy ? 'Translating…' : 'Translate this sample'}
         </button>
       </div>

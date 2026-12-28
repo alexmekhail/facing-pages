@@ -18,9 +18,11 @@
     "test:unit": "vitest run test/unit",
     "test:component": "vitest run test/component",
     "test:coverage": "vitest run --coverage",
+    "compare-pdf": "tsx scripts/compare-pdf.ts",
     "start:hosted": "node dist/server.js"
   },
   "dependencies": {
+    "@cantoo/pdf-lib": "2.11.1",
     "@fastify/cors": "11.4.3",
     "@fastify/multipart": "10.1.10",
     "fastify": "5.12.10",

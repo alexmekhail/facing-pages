@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import type { Config } from '../src/config.js'
+import { PDFDocument } from '@cantoo/pdf-lib'
 import { createDb, type Db } from '../src/storage/db.js'
 import { migrate } from '../src/storage/migrate.js'
 
@@ -31,7 +32,9 @@ export function testConfig(overrides: Partial<Config> = {}): Config {
     anthropicApiKey: null,
     anthropicBaseUrl: 'http://unused.invalid',
     translationModel: 'test-model',
-    demo: { sessionHours: 24, sessionsPerDay: 100, paragraphsPerDay: 100, booksPerSession: 4 },
+    transcriptionModel: 'test-model',
+    pdf: { maxPages: 10, maxPageBytes: 200_000 },
+    demo: { sessionHours: 24, sessionsPerDay: 100, paragraphsPerDay: 100, booksPerSession: 4, pdfPagesPerDay: 100 },
     ...overrides,
   }
 }
@@ -80,4 +83,12 @@ export function multipartBody(
   }
   chunks.push(Buffer.from(`--${boundary}--\r\n`))
   return { payload: Buffer.concat(chunks), headers: { 'content-type': `multipart/form-data; boundary=${boundary}` } }
+}
+
+/** A small PDF made on the spot. */
+export async function pdf(pages = 1, password?: string): Promise<Buffer> {
+  const doc = await PDFDocument.create()
+  for (let i = 0; i < pages; i++) doc.addPage([200, 200])
+  if (password) doc.encrypt({ userPassword: password, ownerPassword: password })
+  return Buffer.from(await doc.save())
 }

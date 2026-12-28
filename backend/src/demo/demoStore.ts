@@ -6,7 +6,7 @@ export class PgDemoStore {
   constructor(private readonly db: Db) {}
 
   /** Adds to today's counter unless that would pass the limit. One statement, so parallel requests can't overshoot. */
-  async consume(kind: 'sessions' | 'paragraphs', amount: number, limit: number): Promise<boolean> {
+  async consume(kind: 'sessions' | 'paragraphs' | 'pdf_pages', amount: number, limit: number): Promise<boolean> {
     if (amount > limit) return false
     const r = await this.db.query(
       `INSERT INTO demo_usage (day, ${kind}) VALUES (current_date, $1)

@@ -6,20 +6,31 @@ import { AppError, invalid } from '../domain/errors.js'
 import type { Caller } from '../domain/types.js'
 import type { Authenticator } from '../auth/devAuth.js'
 import type { BookService } from '../services/bookService.js'
+import type { PageService } from '../services/pageService.js'
 import type { ReviewService } from '../services/reviewService.js'
 import type { DemoService } from '../demo/demoService.js'
 
 export interface AppDeps {
   books: BookService
+  pages: PageService
   reviews: ReviewService
   auth: Authenticator
   demo: DemoService
   /** What the app may promise visitors. */
-  demoInfo: { real_engine: boolean; max_paragraphs: number }
+  demoInfo: {
+    real_engine: boolean
+    max_paragraphs: number
+    max_upload_bytes: number
+    /** null: PDFs can't be read here, so the app doesn't offer it. */
+    pdf: { max_pages: number; max_page_bytes: number } | null
+  }
   corsOrigins: string[]
   maxUploadBytes: number
+  maxPdfPageBytes: number
   logger?: boolean | object
 }
+
+const PDF_ROUTE = '/api/v1/pdf-pages'
 
 type Params = { bookId: string; paragraphId: string }
 
@@ -41,6 +52,9 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
   })
   await app.register(multipart, { limits: { fileSize: deps.maxUploadBytes, files: 1, fields: 5 } })
 
+  // One PDF page as the raw request body. Its size limit is on its own route, apart from the .txt upload limit.
+  app.addContentTypeParser('application/pdf', { parseAs: 'buffer' }, async (_req: FastifyRequest, body: Buffer) => body)
+
   app.addHook('onSend', async (req, reply) => {
     reply.header('x-request-id', req.id)
   })
@@ -52,6 +66,9 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
     const code = (err as { code?: string }).code
     if (code === 'FST_REQ_FILE_TOO_LARGE') {
       return reply.status(413).send({ error: { code: 'file_too_large', message: `File is larger than ${deps.maxUploadBytes} bytes.` } })
+    }
+    if (code === 'FST_ERR_CTP_BODY_TOO_LARGE' && req.routeOptions.url === PDF_ROUTE) {
+      return reply.status(413).send({ error: { code: 'page_too_large', message: `This page is larger than ${deps.maxPdfPageBytes} bytes.` } })
     }
     if (code === 'FST_INVALID_MULTIPART_CONTENT_TYPE' || code === 'FST_ERR_CTP_INVALID_MEDIA_TYPE') {
       return reply.status(415).send({ error: { code: 'unsupported_media_type', message: 'Unsupported request content type.' } })
@@ -92,6 +109,13 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
     if (!file) throw invalid('A `file` field is required.', { field: 'file' })
     const created = await deps.books.createFromUpload(who, { ...file, title })
     return reply.status(201).send(created)
+  })
+
+  // One PDF page in, its Arabic text out. Nothing is stored (docs/decisions.md D15).
+  app.post(PDF_ROUTE, { bodyLimit: deps.maxPdfPageBytes }, async (req) => {
+    const who = await caller(req)
+    if (!Buffer.isBuffer(req.body)) throw new AppError(415, 'unsupported_media_type', 'Send one PDF page as application/pdf.')
+    return deps.pages.read(who, req.body)
   })
 
   // R4: one book with ordered paragraphs and the caller's edits

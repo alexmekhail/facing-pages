@@ -9,6 +9,7 @@ export interface DemoLimits {
   sessionsPerDay: number
   paragraphsPerDay: number
   booksPerSession: number
+  pdfPagesPerDay: number
 }
 
 const PREFIX = 'demo_'
@@ -40,6 +41,14 @@ export class DemoService {
   async resolve(token: string): Promise<Caller | null> {
     const userId = await this.store.findSessionUser(hash(token))
     return userId ? { userId, demo: true } : null
+  }
+
+  /** Called before a demo visitor's PDF page is sent to Claude. A page that then fails still counts: it may have cost money. */
+  async assertCanReadPage(caller: Caller): Promise<void> {
+    if (!caller.demo) return
+    if (!(await this.store.consume('pdf_pages', 1, this.limits.pdfPagesPerDay))) {
+      throw new AppError(429, 'pdf_daily_limit', 'The demo has read as many PDF pages as it can today. Try again tomorrow, or paste the Arabic text.')
+    }
   }
 
   /** Called before a demo account stores a new book. */

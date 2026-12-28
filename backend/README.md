@@ -11,8 +11,9 @@ TypeScript + Fastify API over PostgreSQL for the reviewer MVP. Implements routes
 | Storage (`src/storage`) | **Real** | PostgreSQL 16 via `pg`; tested against a real server |
 | Original-file storage (`src/blob`) | **Real** | PostgreSQL when hosted ([D13](../docs/decisions.md#d13-hosted-mode)), local disk in development |
 | Translation provider (`src/providers`) | **Real with a key; tests use a stub, checked by hand on the live site** | Claude ([D14](../docs/decisions.md#d14-claude-as-the-translation-engine)); prepared sample drafts without a key |
+| PDF page reading (`src/providers/claudePageTranscriber.ts`) | **Real with a key; tests use a stub** | Off without a key ([D15](../docs/decisions.md#d15-claude-reads-pdf-pages)) |
 | Identity (`src/auth`, `src/demo`) | **Real, temporary** | Private 24-hour sessions ([D12](../docs/decisions.md#d12-private-demo-sessions)). Dev tokens `dev-alex`, `dev-sam` work only outside hosted mode |
-| Input parsing (`src/ingest`) | **Partial** | UTF-8 `.txt` only; `.docx`/`.pdf` → 415 ([D2](../docs/decisions.md#d2-only-utf-8-txt-is-parsed)) |
+| Input parsing (`src/ingest`) | **Partial** | Books are made from UTF-8 `.txt` only; `.docx`/`.pdf` → 415 ([D2](../docs/decisions.md#d2-only-utf-8-txt-is-parsed-into-a-book)). PDF pages are turned into text first, through `/pdf-pages` |
 | Restart recovery for translation runs | **Real** | Resumed at startup ([D11](../docs/decisions.md#d11-interrupted-runs-resume-at-startup)) |
 
 ## Prerequisites
@@ -52,6 +53,10 @@ A paragraph containing `[fail-once]` fails its first (fake) translation, so you 
 | `BLOB_DIR` | `.data/blobs` | Where original uploads are written |
 | `MAX_UPLOAD_BYTES` | `2097152` | Upload cap (413 above) |
 | `MAX_PARAGRAPHS` | `1500` | Placeholder for the unresolved page limit ([D5](../docs/decisions.md#d5-paragraph-limit-instead-of-page-limit)) |
+| `TRANSCRIPTION_MODEL` | `claude-sonnet-5-6` | Reads PDF pages; used only with `ANTHROPIC_API_KEY` |
+| `PDF_MAX_PAGES` | `10` | Pages a reader may choose at a time (applied by the app; each page is its own request). The hosted demo never offers more than `DEMO_PDF_PAGES_PER_DAY` |
+| `PDF_MAX_PAGE_BYTES` | `4000000` | Size cap of one page (413 above). Separate from `MAX_UPLOAD_BYTES` |
+| `DEMO_PDF_PAGES_PER_DAY` | `5` | PDF pages a day across all demo visitors; `0` turns reading off for them |
 | `DEV_TOKENS` | `{"dev-alex":"alex@example.test","dev-sam":"sam@example.test"}` | Simulated identity map |
 | `FAKE_FAIL_ONCE_MARKER` | `[fail-once]` | Fake-provider failure trigger |
 | `LOG_LEVEL` | `info` | Request logs include a `reqId`, also returned as `x-request-id` |
@@ -64,10 +69,11 @@ All under `/api/v1`. All except `/health` and `/demo` need `Authorization: Beare
 
 | Route | Method + path | Success | Failure cases |
 | --- | --- | --- | --- |
-| Demo info | `GET /demo` | 200 `{real_engine, max_paragraphs}`, no token needed | |
+| Demo info | `GET /demo` | 200 `{real_engine, max_paragraphs, max_upload_bytes, pdf: {max_pages, max_page_bytes} \| null}`, no token needed. `pdf` is null without an API key | |
 | Demo session | `POST /demo/sessions` | 201 `{token, expires_at}`, no token needed | 429 `demo_busy` |
 | Health | `GET /health` | 200 `{status:"ok"}` | Startup check only; proves nothing about the workflow |
 | R1 create | `POST /books` (multipart: `file`, optional `title`) | 201 `{id,title,pipeline_status,page_count,paragraph_count,created_at}`; translation starts in the background | 400 no file; 413 `file_too_large`; 415 `unsupported_type` / `format_not_implemented` / non-multipart; 422 `empty` / `no_arabic_text` / `invalid_encoding` / `over_limit` |
+| Read a PDF page | `POST /pdf-pages` (body: a one-page PDF, `Content-Type: application/pdf`) | 200 `{paragraphs, footnotes, starts_mid_paragraph, ends_mid_paragraph}`; empty lists when the page has no Arabic. Nothing is stored | 413 `page_too_large`; 415 `not_a_pdf`; 422 `pdf_password` / `pdf_damaged` / `too_many_pages`; 429 `pdf_daily_limit`; 502 `page_incomplete` / `page_refused` / `engine_failed`; 503 `engine_busy` / `pdf_unavailable`; 504 `engine_slow` |
 | R3 list | `GET /books` | 200 `{books:[{id,title,created_at,pipeline_status,completed_at,is_owner,paragraph_count,translated_count,done_count}]}`, newest first | Only books assigned to the caller |
 | R4 read | `GET /books/:bookId` | 200 `{id,title,pipeline_status,completed_at,is_owner,created_at,paragraphs:[{id,position,source_ar,machine_en,translation_status,my_edit|null}]}`, `ORDER BY position` | 400 `invalid_id`; 404 not found or unassigned |
 | R5 retry | `POST /books/:bookId/translations/retry` | 202 `{retried_count}` | 404; 409 `nothing_to_retry` unless the book is `failed` |
@@ -101,6 +107,11 @@ npm run test:coverage
 | `scripts/smoke.sh` | Running server over a socket | The same CRUD journey end to end over real HTTP, including the file on disk | Browser behavior |
 | `test/component/demo` | Hosted mode, real PostgreSQL | Visitors can't reach each other's books; expiry and cleanup; limits under parallel requests; no dev tokens | The hosting platform |
 | `test/unit/claudeProvider` | Local stub of the API | Request shape, incomplete replies, busy and slow engine | The real API; translation quality |
+| `test/unit/claudePageTranscriber` | Local stub of the API | Request shape, copying rules sent, cut-off, refused, busy and slow replies | How accurately Claude reads Arabic |
+| `test/component/pdfPages` | Hosted mode, real PostgreSQL, stub transcriber | Bad files refused before any paid call; daily limit under parallel requests; separate size limits; nothing stored | The real API |
+| `../e2e/pdf.spec.ts` (Playwright) | Browser, PostgreSQL, stub Claude | PDF to checked text to translated book; retry of one page; each error; joining across pages | Real scans; the real API |
 | `../e2e/app.spec.ts` (Playwright) | Browser, production build, PostgreSQL | The whole app: upload to download, autosave under slow saves, two tabs, separate visitors, failures, phone width | The hosting platform |
+
+To judge accuracy on real pages, `npm run compare-pdf -- ../private-samples/book.pdf 1-3` calls the **real, paid API** (needs `ANTHROPIC_API_KEY`; up to 5 pages) and writes `private-samples/comparison/index.html`, which shows each page beside its Arabic and the cost.
 
 Fixtures are synthetic: invented Arabic sentences from the wireframe's mock data with deliberately rough English. They are not reviewed by a qualified translator, so they say nothing about translation quality.

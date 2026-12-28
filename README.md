@@ -14,6 +14,7 @@ Review Arabic to English translations beside their source. Upload an Arabic text
 - **Facing pages.** Arabic and English side by side; stacked on a phone.
 - **Autosave that doesn't lose work.** Typing during a slow save is kept. If the same paragraph changes in another tab, you choose which version wins.
 - **Fast review.** <kbd>Ctrl</kbd>/<kbd>⌘</kbd> + <kbd>Enter</kbd> marks a paragraph reviewed and moves to the next.
+- **PDFs, scans included.** Choose a PDF and a page range, and Claude copies the Arabic into the text box for you to check before anything is translated. A page that fails can be read again on its own.
 - **Drafts by Claude.** Paste Arabic or upload a `.txt` file, and the Claude API drafts the English. Failed paragraphs can be retried on their own.
 - **Downloads** as English only, or Arabic and English.
 
@@ -22,9 +23,9 @@ Review Arabic to English translations beside their source. Upload an Arabic text
 ```mermaid
 flowchart LR
   UI["React + TypeScript"] -->|"/api/v1"| API["Fastify API"]
-  API --> S["Services: books, drafts, reviews, demo"]
+  API --> S["Services: books, PDF pages, drafts, reviews, demo"]
   S --> DB[("PostgreSQL")]
-  S -->|"drafts"| C["Claude API"]
+  S -->|"drafts, PDF pages"| C["Claude API"]
 ```
 
 Points worth a look:
@@ -44,7 +45,7 @@ npm run dev:api        # terminal 1
 npm run dev            # terminal 2: http://localhost:5173
 ```
 
-Set `ANTHROPIC_API_KEY` to translate your own text; without it, only the sample text can be translated. To host it, see [Deploying and demoing](docs/release.md).
+Set `ANTHROPIC_API_KEY` to translate your own text and read PDFs; without it, only the sample text can be translated. To host it, see [Deploying and demoing](docs/release.md).
 
 ## Test it
 
@@ -53,6 +54,8 @@ export TEST_DATABASE_URL=postgres://postgres@localhost:5432/facing_pages_test   
 npm run verify             # frontend build, type check, backend tests
 E2E_HOSTED=1 npm run e2e   # browser tests on the production build (first: npx playwright install chromium)
 ```
+
+The tests never call the paid API: Claude is replaced by a local stub.
 
 ## More
 
@@ -63,6 +66,13 @@ Built with AI coding agents during the Career Advancement Program (CAP) 2.0. The
 ## Changelog
 
 Every commit adds an entry here, newest first.
+
+### 2026-12-28: Read PDFs, scans included
+- Choose a PDF and up to 10 pages; Claude copies the Arabic into the text box to be checked before translating (D15, D2 updated). Pages are cut out in the browser, sent four at a time, and not stored
+- Failed or cut-off pages are named and can be read again alone; paragraphs are joined across page breaks; text already in the box is replaced only on request
+- New route `POST /api/v1/pdf-pages` with its own size limit, and a daily page limit across demo visitors (migration `003_pdf_pages.sql`)
+- The paragraph count is shown beside the text box, with what to do when the text is too long for one book
+- Browser tests run against a local stand-in for Claude, and always start their own API server so a real key is never used
 
 ### 2026-12-28: Keep private sample PDFs out of the repository
 - `private-samples/` is git-ignored

@@ -38,7 +38,7 @@ describe('PgReviewStore (component, real PostgreSQL)', () => {
   it('applies migrations once when several instances start together', async () => {
     await db.query('DROP SCHEMA public CASCADE; CREATE SCHEMA public;')
     const ran = await Promise.all([migrate(db), migrate(db), migrate(db)])
-    expect(ran.flat()).toEqual(['001_init.sql', '002_demo.sql'])
+    expect(ran.flat()).toEqual(['001_init.sql', '002_demo.sql', '003_pdf_pages.sql'])
     await seedUsers(db)
   })
 

@@ -6,7 +6,7 @@ Consequential design decisions, newest last. Each says what was decided, why, an
 | --- | --- | --- |
 | D0 | PostgreSQL + object storage; per-reviewer `paragraph_edit` | Accepted (Week 6) |
 | D1 | Simulated dev-token identity | Local development only; the hosted demo uses D12 |
-| D2 | Only UTF-8 `.txt` is parsed | Temporary |
+| D2 | Only UTF-8 `.txt` is parsed into a book | PDFs become text first (D15); `.docx` still open |
 | D3 | Originals on local disk behind `BlobStore` | Local development only; the hosted demo uses D13 |
 | D4 | Fake translation provider behind `TranslationProvider` | Used without an API key; Claude with one (D14) |
 | D5 | Paragraph count stands in for the page limit | Temporary |
@@ -19,6 +19,7 @@ Consequential design decisions, newest last. Each says what was decided, why, an
 | D12 | Private 24-hour demo sessions instead of accounts | Accepted |
 | D13 | Hosted mode: finish drafts before replying, keep originals in PostgreSQL | Accepted |
 | D14 | Claude as the translation engine, optional | Accepted |
+| D15 | Claude reads PDF pages into text that a person checks | Accepted |
 
 ## D0. PostgreSQL, object storage, per-reviewer edits (Week 6)
 
@@ -28,9 +29,11 @@ See [`architecture/proposal.md`](architecture/proposal.md). Source and machine t
 
 `Authorization: Bearer dev-alex` maps to a seeded user by email (`backend/src/auth/devAuth.ts`). It is not secure, and `loadConfig` refuses to start when `NODE_ENV=production`. **Changes when** an auth provider is chosen (open decision in the proposal): replace `DevTokenAuthenticator` with a verifier for that provider. Services only see a `Caller`, so nothing else changes.
 
-## D2. Only UTF-8 .txt is parsed
+## D2. Only UTF-8 .txt is parsed into a book
 
 The proposal accepts .docx, PDF and .txt. Week 7's brief says not to build a universal parser, so only `.txt` is implemented: paragraphs are separated by blank lines. `.docx` and `.pdf` return `415 format_not_implemented`, not a silent failure. **Changes when** real sample files are available to test a parser against.
+
+**Updated by D15:** PDF pages can now be turned into text, but that text goes into the Arabic box to be checked, not straight into a book. So a `.pdf` sent to `POST /books` is still refused, and a book is still made only from UTF-8 text.
 
 ## D3. Originals on local disk
 
@@ -83,3 +86,19 @@ The API runs in a container that may pause after each response and loses its dis
 ## D14. Claude as the translation engine
 
 With `ANTHROPIC_API_KEY` set, drafts come from the Anthropic API, four paragraphs at a time; a cut-off reply counts as a failure, never as a short draft. Without a key, the app offers only its prepared sample text and says so. The upload form tells visitors their text is sent to Anthropic. The automated tests use a stub; the real API was checked by hand on the live site (2026-12-25, six paragraphs). **Not proven:** draft quality has not been assessed by a qualified translator.
+
+## D15. Claude reads PDF pages
+
+Many Arabic texts exist only as PDFs, some of them scans. The text layer inside a PDF is often scrambled for Arabic, and scans have none, so pages are read by Claude's PDF support instead of a text-extraction library. The result goes into the existing Arabic box for a person to correct; nothing is translated until they press Translate. PDFs are not stored.
+
+- **The browser cuts the pages out** and sends each as its own one-page PDF, four at a time. Large files are never uploaded whole, ten scanned pages don't share one request's size limit, progress is real, and one page can be retried alone. The library is `@cantoo/pdf-lib`, a maintained fork: the original `pdf-lib` has had no release since 2021. It loads only when a PDF is chosen.
+- **The server trusts none of that.** It checks that the upload is a readable PDF of exactly one page, then counts it against the daily limit, then calls Claude. The limit on pages per selection (`PDF_MAX_PAGES`) is applied in the browser; the daily limit is what caps cost.
+- **No partial text.** A cut-off, malformed or refused reply is a failure of that page. The box is filled only when every page was read, unless the reader chooses to go on without a page, which leaves a visible note.
+- **No automatic retry,** because each call is paid. A failed page counts against the daily limit for the same reason.
+- **Paragraphs are joined across a page break** only when Claude marks both sides as continuing. Main text and footnotes are returned separately, so footnotes don't end up inside a joined paragraph.
+
+**Cost.** `TRANSCRIPTION_MODEL` defaults to `claude-haiku-5-5` ($0.10 per million input tokens and $0.50 per million output, checked 2026-12-28). Estimated $0.0025 a page, and at most about $0.0045, because a reply is capped at 8,000 tokens. The default of 30 pages a day is therefore about $2.25 a month, $4 at most. Claude Sonnet 5.6 costs about 20 times as much: lower the limit before switching. These are estimates, not measurements.
+
+**Rejected:** text extraction or OCR libraries (scrambled Arabic, poor on scans); one PDF with all chosen pages per request (size limit, no progress, all-or-nothing retries).
+
+**Not proven:** how accurately Claude copies real books. The automated tests use a stub. Claude also receives the PDF's own text layer along with the page image and is told to go by the image; whether a scrambled layer still misleads it needs checking on real pages. **Known gap:** a paragraph that runs from one selection into the next (page 10 to page 11) is not joined. **Changes when** texts longer than a few pages are common: use a background job.

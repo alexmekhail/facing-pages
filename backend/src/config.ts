@@ -1,5 +1,12 @@
 import type { DemoLimits } from './demo/demoService.js'
 
+export interface PdfLimits {
+  /** Pages a reader may choose at a time. Each page is its own request. */
+  maxPages: number
+  /** Size cap of one page. Vercel's documented request limit is 4.5 MB, so stay under it. */
+  maxPageBytes: number
+}
+
 export interface Config {
   port: number
   host: string
@@ -19,6 +26,9 @@ export interface Config {
   anthropicApiKey: string | null
   anthropicBaseUrl: string
   translationModel: string
+  /** Reads PDF pages (D15). Only used with an API key. */
+  transcriptionModel: string
+  pdf: PdfLimits
   demo: DemoLimits
 }
 
@@ -45,11 +55,17 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
     anthropicApiKey: env.ANTHROPIC_API_KEY || null,
     anthropicBaseUrl: env.ANTHROPIC_BASE_URL || 'https://api.anthropic.com',
     translationModel: env.TRANSLATION_MODEL ?? 'claude-haiku-5-5',
+    transcriptionModel: env.TRANSCRIPTION_MODEL ?? 'claude-haiku-5-5',
+    pdf: {
+      maxPages: Number(env.PDF_MAX_PAGES ?? 10),
+      maxPageBytes: Number(env.PDF_MAX_PAGE_BYTES ?? 4_000_000),
+    },
     demo: {
       sessionHours: Number(env.DEMO_SESSION_HOURS ?? 24),
       sessionsPerDay: Number(env.DEMO_SESSIONS_PER_DAY ?? 500),
       paragraphsPerDay: Number(env.DEMO_PARAGRAPHS_PER_DAY ?? 1000),
       booksPerSession: Number(env.DEMO_BOOKS_PER_SESSION ?? 8),
+      pdfPagesPerDay: Number(env.DEMO_PDF_PAGES_PER_DAY ?? 30),
     },
   }
 }

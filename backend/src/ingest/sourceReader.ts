@@ -1,5 +1,6 @@
 import { AppError } from '../domain/errors.js'
 import type { SourceFileType } from '../domain/types.js'
+import { hasArabic } from './arabic.js'
 
 export interface ReadResult {
   fileType: SourceFileType
@@ -11,20 +12,22 @@ export interface ReaderLimits {
   maxParagraphs: number
 }
 
-const ARABIC_LETTER = /[؀-ۿݐ-ݿࢠ-ࣿ]/
-
 /**
  * Turns an uploaded file into ordered Arabic paragraphs.
  * Implemented: UTF-8 .txt, paragraphs separated by one or more blank lines.
- * Not implemented: .docx and .pdf parsing (415 format_not_implemented); see docs/decisions.md D2.
+ * A .docx is not implemented and a .pdf is read page by page first (pageService.ts), so both are refused here
+ * with 415 format_not_implemented; see docs/decisions.md D2 and D15.
  */
 export function readSource(fileName: string, data: Buffer, limits: ReaderLimits): ReadResult {
   const ext = fileName.toLowerCase().split('.').pop() ?? ''
-  if (ext === 'docx' || ext === 'pdf') {
-    throw new AppError(415, 'format_not_implemented', `.${ext} parsing is not implemented yet. Upload a UTF-8 .txt file.`)
+  if (ext === 'pdf') {
+    throw new AppError(415, 'format_not_implemented', 'A PDF can’t be translated directly. Read its pages into the Arabic text box first.')
+  }
+  if (ext === 'docx') {
+    throw new AppError(415, 'format_not_implemented', '.docx parsing is not implemented yet. Upload a UTF-8 .txt file.')
   }
   if (ext !== 'txt' || !fileName.includes('.')) {
-    throw new AppError(415, 'unsupported_type', 'Unsupported file type. Upload a .docx, PDF or .txt file.')
+    throw new AppError(415, 'unsupported_type', 'Unsupported file type. Upload a UTF-8 .txt file.')
   }
   if (data.length > limits.maxBytes) {
     throw new AppError(413, 'file_too_large', `File is larger than ${limits.maxBytes} bytes.`)
@@ -45,7 +48,7 @@ export function readSource(fileName: string, data: Buffer, limits: ReaderLimits)
     .filter((p) => p.length > 0)
 
   if (paragraphs.length === 0) throw new AppError(422, 'empty', 'The file has no text.')
-  if (!paragraphs.some((p) => ARABIC_LETTER.test(p))) {
+  if (!paragraphs.some((p) => hasArabic(p))) {
     throw new AppError(422, 'no_arabic_text', 'No Arabic text was found in the file.')
   }
   if (paragraphs.length > limits.maxParagraphs) {

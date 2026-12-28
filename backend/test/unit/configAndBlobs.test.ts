@@ -18,6 +18,12 @@ describe('loadConfig (unit)', () => {
     expect(loadConfig({ DATABASE_URL: 'postgres://x', NODE_ENV: 'production', APP_MODE: 'demo' })).toMatchObject({ hosted: true, host: '0.0.0.0', maxParagraphs: 40 })
   })
 
+  it('keeps the hosted .txt limit at 64 KB and gives PDF pages their own', () => {
+    const c = loadConfig({ DATABASE_URL: 'postgres://x', APP_MODE: 'demo' })
+    expect(c).toMatchObject({ maxUploadBytes: 65_536, pdf: { maxPages: 10, maxPageBytes: 4_000_000 }, demo: { pdfPagesPerDay: 30 } })
+    expect(loadConfig({ DATABASE_URL: 'postgres://x', PDF_MAX_PAGES: '5' }).pdf.maxPages).toBe(5)
+  })
+
   it('applies defaults and parses overrides', () => {
     const c = loadConfig({ DATABASE_URL: 'postgres://x', PORT: '4000', CORS_ORIGINS: 'http://a,http://b', DEV_TOKENS: '{"t":"e@x"}' })
     expect(c).toMatchObject({ port: 4000, corsOrigins: ['http://a', 'http://b'], devTokens: { t: 'e@x' }, maxParagraphs: 1500 })

@@ -55,7 +55,7 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
     anthropicApiKey: env.ANTHROPIC_API_KEY || null,
     anthropicBaseUrl: env.ANTHROPIC_BASE_URL || 'https://api.anthropic.com',
     translationModel: env.TRANSLATION_MODEL ?? 'claude-haiku-5-5',
-    transcriptionModel: env.TRANSCRIPTION_MODEL ?? 'claude-haiku-5-5',
+    transcriptionModel: env.TRANSCRIPTION_MODEL ?? 'claude-sonnet-5-6',
     pdf: {
       maxPages: Number(env.PDF_MAX_PAGES ?? 10),
       maxPageBytes: Number(env.PDF_MAX_PAGE_BYTES ?? 4_000_000),
@@ -65,7 +65,7 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
       sessionsPerDay: Number(env.DEMO_SESSIONS_PER_DAY ?? 500),
       paragraphsPerDay: Number(env.DEMO_PARAGRAPHS_PER_DAY ?? 1000),
       booksPerSession: Number(env.DEMO_BOOKS_PER_SESSION ?? 8),
-      pdfPagesPerDay: Number(env.DEMO_PDF_PAGES_PER_DAY ?? 30),
+      pdfPagesPerDay: Number(env.DEMO_PDF_PAGES_PER_DAY ?? 5),
     },
   }
 }

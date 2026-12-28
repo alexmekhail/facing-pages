@@ -20,7 +20,7 @@ describe('loadConfig (unit)', () => {
 
   it('keeps the hosted .txt limit at 64 KB and gives PDF pages their own', () => {
     const c = loadConfig({ DATABASE_URL: 'postgres://x', APP_MODE: 'demo' })
-    expect(c).toMatchObject({ maxUploadBytes: 65_536, pdf: { maxPages: 10, maxPageBytes: 4_000_000 }, demo: { pdfPagesPerDay: 30 } })
+    expect(c).toMatchObject({ maxUploadBytes: 65_536, pdf: { maxPages: 10, maxPageBytes: 4_000_000 }, demo: { pdfPagesPerDay: 5 }, transcriptionModel: 'claude-sonnet-5-6' })
     expect(loadConfig({ DATABASE_URL: 'postgres://x', PDF_MAX_PAGES: '5' }).pdf.maxPages).toBe(5)
   })
 

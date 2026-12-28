@@ -67,6 +67,10 @@ Built with AI coding agents during the Career Advancement Program (CAP) 2.0. The
 
 Every commit adds an entry here, newest first.
 
+### 2026-12-28: Read PDFs with Sonnet, 5 pages a day
+- Claude Sonnet 5.6 now reads PDF pages: on six real pages Haiku 5.5 got more words wrong and missed a paragraph join (D15)
+- The hosted demo allows 5 PDF pages a day across all visitors, down from 30, and never offers more than that at a time
+
 ### 2026-12-28: Check PDF reading against real pages
 - `npm --prefix backend run compare-pdf` reads up to 5 pages with the real, paid API and puts the Arabic beside each page, with the actual cost. Results stay in the git-ignored `private-samples/`
 

@@ -53,10 +53,10 @@ A paragraph containing `[fail-once]` fails its first (fake) translation, so you 
 | `BLOB_DIR` | `.data/blobs` | Where original uploads are written |
 | `MAX_UPLOAD_BYTES` | `2097152` | Upload cap (413 above) |
 | `MAX_PARAGRAPHS` | `1500` | Placeholder for the unresolved page limit ([D5](../docs/decisions.md#d5-paragraph-limit-instead-of-page-limit)) |
-| `TRANSCRIPTION_MODEL` | `claude-haiku-5-5` | Reads PDF pages; used only with `ANTHROPIC_API_KEY` |
-| `PDF_MAX_PAGES` | `10` | Pages a reader may choose at a time (applied by the app; each page is its own request) |
+| `TRANSCRIPTION_MODEL` | `claude-sonnet-5-6` | Reads PDF pages; used only with `ANTHROPIC_API_KEY` |
+| `PDF_MAX_PAGES` | `10` | Pages a reader may choose at a time (applied by the app; each page is its own request). The hosted demo never offers more than `DEMO_PDF_PAGES_PER_DAY` |
 | `PDF_MAX_PAGE_BYTES` | `4000000` | Size cap of one page (413 above). Separate from `MAX_UPLOAD_BYTES` |
-| `DEMO_PDF_PAGES_PER_DAY` | `30` | PDF pages a day across all demo visitors; `0` turns reading off for them |
+| `DEMO_PDF_PAGES_PER_DAY` | `5` | PDF pages a day across all demo visitors; `0` turns reading off for them |
 | `DEV_TOKENS` | `{"dev-alex":"alex@example.test","dev-sam":"sam@example.test"}` | Simulated identity map |
 | `FAKE_FAIL_ONCE_MARKER` | `[fail-once]` | Fake-provider failure trigger |
 | `LOG_LEVEL` | `info` | Request logs include a `reqId`, also returned as `x-request-id` |

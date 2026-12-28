@@ -117,6 +117,11 @@ describe('Reading PDF pages (component)', () => {
   it('tells the app its limits, and that PDFs are off without an API key', async () => {
     const info = async () => (await c.app.inject({ method: 'GET', url: '/api/v1/demo' })).json()
     expect((await info()).pdf).toEqual({ max_pages: 10, max_page_bytes: 200_000 })
+    const demo = { sessionHours: 1, sessionsPerDay: 10, paragraphsPerDay: 10, booksPerSession: 4 }
+    await restart({ demo: { ...demo, pdfPagesPerDay: 5 } }) // never offers more than a day's pages at a time
+    expect((await info()).pdf.max_pages).toBe(5)
+    await restart({ demo: { ...demo, pdfPagesPerDay: 0 } })
+    expect((await info()).pdf).toBeNull()
     await restart({}, false)
     expect((await info()).pdf).toBeNull()
     expect(await send(await pdf())).toMatchObject({ status: 503, code: 'pdf_unavailable' })

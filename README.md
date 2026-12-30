@@ -4,7 +4,7 @@
 
 **[Try the live demo](https://facing-pages.vercel.app)** (no account needed)
 
-Review Arabic to English translations beside their source. Upload an Arabic text, get an English draft from Claude, and correct it paragraph by paragraph, with every change to the draft marked.
+Review Arabic to English translations beside their source. Start from Arabic text or a PDF, even a scan, get an English draft from Claude, and correct it paragraph by paragraph, with every change to the draft marked.
 
 ![Review screen: English on the left page, Arabic on the right, corrections marked](docs/images/review.png)
 
@@ -14,9 +14,13 @@ Review Arabic to English translations beside their source. Upload an Arabic text
 - **Facing pages.** Arabic and English side by side; stacked on a phone.
 - **Autosave that doesn't lose work.** Typing during a slow save is kept. If the same paragraph changes in another tab, you choose which version wins.
 - **Fast review.** <kbd>Ctrl</kbd>/<kbd>⌘</kbd> + <kbd>Enter</kbd> marks a paragraph reviewed and moves to the next.
-- **PDFs, scans included.** Choose a PDF and a page range, and Claude copies the Arabic into the text box for you to check before anything is translated. A page that fails can be read again on its own.
+- **PDFs, scans included.** Choose a PDF and a page range, and Claude copies the Arabic into the text box for you to check before anything is translated. Paragraphs that run over a page break are joined, and a page that fails can be read again on its own.
 - **Drafts by Claude.** Paste Arabic or upload a `.txt` file, and the Claude API drafts the English. Failed paragraphs can be retried on their own.
 - **Downloads** as English only, or Arabic and English.
+
+<img src="docs/images/pdf.png" width="420" alt="Adding a book from a PDF: pages 1 to 3 have been read, and the Arabic is in the text box to be checked">
+
+**Limits of the live demo:** 5 PDF pages a day, shared by all visitors, and 40 paragraphs per book. PDF pages and pasted text are sent to Anthropic's Claude, so don't use anything private. The PDF itself is not stored. Claude's copy can contain mistakes, so check it against the page.
 
 ## How it is built
 
@@ -31,6 +35,8 @@ flowchart LR
 Points worth a look:
 
 - Each reviewer's correction is its own row, with a version number checked on every save, so nothing is silently overwritten: [`reviewStore.ts`](backend/src/storage/reviewStore.ts), [`useParagraph.ts`](src/useParagraph.ts)
+- The browser cuts a PDF into single pages, so each can be read, counted against the daily limit and retried alone; a cut-off reply is an error, never partial text: [`pdf.ts`](src/pdf.ts), [`pageService.ts`](backend/src/services/pageService.ts)
+- The model that reads PDFs was chosen by checking its output against real scanned pages: [decision D15](docs/decisions.md#d15-claude-reads-pdf-pages)
 - Access is checked in the same query that reads the data, and someone else's book looks like it doesn't exist
 - Tests run against a real PostgreSQL database, and the browser tests run against the production build
 
@@ -55,7 +61,11 @@ npm run verify             # frontend build, type check, backend tests
 E2E_HOSTED=1 npm run e2e   # browser tests on the production build (first: npx playwright install chromium)
 ```
 
-The tests never call the paid API: Claude is replaced by a local stub.
+The tests never call the paid API: Claude is replaced by a local stub. To judge how well real pages are read, this command does call it (up to 5 pages, about $0.02 each) and puts the Arabic beside each page:
+
+```bash
+npm --prefix backend run compare-pdf -- ../private-samples/book.pdf 1-3   # needs ANTHROPIC_API_KEY
+```
 
 ## More
 
@@ -66,6 +76,9 @@ Built with AI coding agents during the Career Advancement Program (CAP) 2.0. The
 ## Changelog
 
 Every commit adds an entry here, newest first.
+
+### 2026-12-28: Bring the README up to date with PDF support
+- Introduction, design notes and test instructions cover PDFs; added a screenshot and the live demo's limits
 
 ### 2026-12-28: Read PDFs with Sonnet, 5 pages a day
 - Claude Sonnet 5.6 now reads PDF pages: on six real pages Haiku 5.5 got more words wrong and missed a paragraph join (D15)
